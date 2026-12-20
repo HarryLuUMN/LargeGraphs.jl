@@ -1,8 +1,8 @@
-## Corrected · 2026-12-20T08:10:21-06:00
+## Detail · 2026-12-20T08:12:42-06:00
 
 | Batch | Records |
 |---|---:|
-| corrected-fixed | 220 / 220 |
+| detail-fixed | 6 / 220 |
 
 <!-- followup --># LargeGraphs system benchmark
 
