@@ -134,3 +134,12 @@ two standalone browser pages and the rendered frames. Serve the extracted
 directory locally and open `makie.html` for WGLMakie or `million.html` for
 the custom LargeGraphs demo. This is a single demonstration with different
 styles and storage formats, separate from the repeated frame benchmarks.
+
+### Local Julia notebook
+
+[MillionGraphs.ipynb](million/MillionGraphs.ipynb) embeds the synthetic demo
+and reconstructs its graph in Julia. Start with the first two code cells in
+IJulia 1.12. The remaining cells create a separate package environment and
+open the standard LargeGraphs viewer, native GLMakie and browser WGLMakie.
+Select 10,000, 100,000 or 1,000,000 vertices. Outputs are stored under
+`million-output/` in the kernel's working directory.
