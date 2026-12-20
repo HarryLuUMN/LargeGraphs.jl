@@ -1,8 +1,8 @@
-## Order · 2026-12-20T07:59:06-06:00
+## Order · 2026-12-20T07:59:58-06:00
 
 | Batch | Records |
 |---|---:|
-| order-fixed | 49 / 220 |
+| order-fixed | 60 / 220 |
 
 <!-- followup --># LargeGraphs system benchmark
 
