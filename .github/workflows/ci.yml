@@ -8,7 +8,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Julia 1.9 ships a libopenlibm that won't load on Ubuntu 26.04.
+    runs-on: ${{ matrix.julia-version == '1.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:

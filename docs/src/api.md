@@ -8,6 +8,7 @@ GraphEvent
 InteractionState
 SigmaConfig
 SigmaGraph
+packed_graph
 layout_graph
 assemble_graph
 random_layout
