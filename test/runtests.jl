@@ -582,7 +582,12 @@ end
             sfdp_method=method, seed=27, iterations, extent=2.0).nodes
     end
     xy(nodes) = [(p.x, p.y) for p in nodes]
-    @test xy(place(:direct; iterations=1)) == xy(place(:networklayout; iterations=1))
+    nl = LargeGraphs.NetworkLayout
+    initial = first(nl.LayoutIterator(nl.SFDP(seed=27, iterations=1), g))
+    direct = place(:direct; iterations=1)
+    @test xy(direct) == xy(LargeGraphs._points_to_nodes(direct, initial; extent=2.0))
+    @test xy(place(:networklayout; iterations=1)) ==
+          xy(LargeGraphs._points_to_nodes(direct, nl.SFDP(seed=27, iterations=1)(g); extent=2.0))
     @test xy(place(:auto)) == xy(place(:direct))
     @test all(p -> max(abs(p.x), abs(p.y)) <= 2.0, place(:direct))
     @test_throws ArgumentError place(:unknown)

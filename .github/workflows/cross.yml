@@ -45,11 +45,11 @@ jobs:
           test "$(git hash-object cora.txt)" = d971e9d07e5f439864ac216697287faad7eb4406
           test "$(git hash-object facebook.txt)" = 7b6b827383284f35eb671828b943f10a2fc62020
           julia --project=. benchmarks/cross/fixtures.jl frames 1000 2500 5000 10000 25000 50000 100000 cora.txt facebook.txt
+          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
           julia --project=. test/runtests.jl
           node test/offline-raster.cjs
           node test/packed.cjs
           julia --project=. benchmarks/cross/export.jl frames "$ROUNDS" $GRAPHS
-          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
       - name: Compare offline files and Skia pixels
         run: |
           node --expose-gc benchmarks/cross/offscreen.cjs frames "$ROUNDS" $GRAPHS
@@ -60,13 +60,13 @@ jobs:
             node benchmarks/cross/browser.cjs frames "$ROUNDS" "$n"
           done
       - name: Python raster references
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('frames/exports.jsonl') != '' }}
         run: |
           pip install -q numpy==2.2.6 pandas==2.3.3 datashader==0.18.2 matplotlib==3.10.7 numba==0.61.2
           pip freeze >> frames/versions.txt
           python benchmarks/cross/cpu.py frames "$ROUNDS" $GRAPHS
       - name: R igraph raster reference
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('frames/exports.jsonl') != '' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -q -y --no-install-recommends r-base-core r-cran-igraph r-cran-ragg
@@ -85,7 +85,8 @@ jobs:
       - name: Log raw data
         if: always()
         run: |
-          cat frames/versions.txt frames/inputs.sha256
+          for f in frames/versions.txt frames/inputs.sha256; do if test -f "$f"; then cat "$f"; fi; done
+          shopt -s nullglob
           for f in frames/*.jsonl; do
             gzip -cn "$f" | base64 -w 3000 | sed "s|^|data $(basename "$f") |"
           done
