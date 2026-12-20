@@ -52,7 +52,26 @@ function trial(file, check = false) {
   if (file) {
     const image = ctx.getImageData(0,0,width,height).data;
     assert.ok(image.some(x => x < 100));
-    console.log(JSON.stringify({file:path.basename(file),first}));
+    const result = {file:path.basename(file), first};
+    if (process.env.BENCH_INTERACTION === "1") {
+      const move = (x,y) => {
+        const t = performance.now();
+        handlers.pointermove({clientX:x,clientY:y});
+        flush();
+        return performance.now()-t;
+      };
+      handlers.pointerdown({clientX:0,clientY:0});
+      result.pan = Array.from({length:30}, (_,i)=>move(3*(i+1),i+1));
+      result.crossBorder = move(140,10);
+      handlers.pointerup({});
+      const t = performance.now();
+      handlers.wheel({deltaY:-1,preventDefault() {}});
+      flush();
+      result.zoom = performance.now()-t;
+      result.maxRSSKiB = process.resourceUsage().maxRSS;
+      result.bytes = fs.statSync(file).size;
+    }
+    console.log(JSON.stringify(result));
     return;
   }
   const times = [];

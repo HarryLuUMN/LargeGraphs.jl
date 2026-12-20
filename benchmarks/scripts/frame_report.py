@@ -20,11 +20,11 @@ for r in rows("julia.jsonl"):
     results.append(r)
 
 with (out / "samples.csv").open("w") as f:
-    writer = csv.DictWriter(f, fieldnames=list(results[0]))
+    writer = csv.DictWriter(f, fieldnames=list(results[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(results)
 with (out / "medians.csv").open("w") as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator="\n")
     fields = [key for key in results[0] if key != "i"]
     writer.writerow(fields)
     for n in sorted({r["n"] for r in results}):
