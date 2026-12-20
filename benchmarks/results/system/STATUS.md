@@ -1,8 +1,29 @@
 # LargeGraphs system benchmark
 
-**Full rerun in progress** on Apple M4 Pro, Chromium and Metal at 1200 × 800.
-Track this file on `perf/system-study`. The baseline is frozen at `7d14fdd`.
-[Raw baseline](base) · [Candidate trials](pilot) · [Protocol](../../system/README.md)
+**Running · 169 of 1,160 planned records** · 2026-12-20T07:23:31-06:00
+
+[Baseline](base) frozen in `7d14fdd` · [Candidate](pilot) in `c5effc7` · [Current raw JSONL](final) · [Protocol](../../system/README.md)
+
+Apple M4 Pro, Chromium with Metal, 1200 × 800. Counts include warmups.
+Files under `final/` remain provisional until the SHA256 manifest is published.
+
+| Track | Recorded | Passed | Invalid or skipped |
+|---|---:|---:|---:|
+| fixed | 169 / 480 | 169 | 0 |
+| pipeline | 0 / 240 | 0 | 0 |
+| live | 0 / 48 | 0 | 0 |
+| capacity | 0 / 8 | 0 | 0 |
+| host | 0 / 144 | 0 | 0 |
+| direct | 0 / 240 | 0 | 0 |
+
+## Completed graph sizes
+
+Medians in milliseconds. A ratio above 1 favors LargeGraphs. Only complete measured series qualify. The direct track gives all viewers the new Julia layout API. Its baseline column is empty because it was added after freezing the original pipeline.
+
+| Track · metric | Nodes | Before | Rerun | Fastest valid rival | Ratio | Rivals |
+|---|---:|---:|---:|---|---:|---:|
+| fixed · first | 1,000 | 4.90 | 3.00 | D3 3.20 | 1.07× | 9 |
+| fixed · first | 2,708 | 4.60 | 3.60 | D3 3.90 | 1.08× | 9 |
 
 ## Candidate screening
 
