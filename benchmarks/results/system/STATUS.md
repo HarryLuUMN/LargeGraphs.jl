@@ -1,6 +1,6 @@
 # LargeGraphs system benchmark
 
-**Running · 1,118 of 1,160 planned records** · 2026-12-20T07:52:09-06:00
+**Verifying results · 1,160 of 1,160 planned records** · 2026-12-20T07:52:39-06:00
 
 [Baseline](base) frozen in `7d14fdd` · [Candidate](pilot) in `c5effc7` · [Current raw JSONL](final) · [Protocol](../../system/README.md)
 
@@ -14,7 +14,7 @@ Files under `final/` remain provisional until the SHA256 manifest is published.
 | live | 48 / 48 | 48 | 0 |
 | capacity | 8 / 8 | 8 | 0 |
 | host | 144 / 144 | 144 | 0 |
-| direct | 198 / 240 | 197 | 1 |
+| direct | 240 / 240 | 239 | 1 |
 
 ## Completed graph sizes
 
@@ -43,6 +43,7 @@ Medians in milliseconds. A ratio above 1 favors LargeGraphs. Only complete measu
 | direct · total | 1,000 | — | 12.40 | D3 15.50 | 1.25× | 9 |
 | direct · total | 2,708 | — | 16.50 | D3 17.20 | 1.04× | 9 |
 | direct · total | 4,039 | — | 76.50 | GraphWaGu 58.40 | 0.76× | 9 |
+| direct · total | 10,000 | — | 103.40 | D3 58.90 | 0.57× | 9 |
 
 ## Candidate screening
 
