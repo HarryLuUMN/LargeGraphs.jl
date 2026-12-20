@@ -1,10 +1,10 @@
 """
-    LargeGraphs
+    Tenra
 
 Render interactive Sigma.js graph visualizations from Julia data structures,
 with notebook-friendly HTML output and standalone HTML export.
 """
-module LargeGraphs
+module Tenra
 
 using Base64
 using Graphs

@@ -1,9 +1,9 @@
 using Test
 using Logging
-using LargeGraphs
+using Tenra
 using Graphs
 
-@testset "LargeGraphs" begin
+@testset "Tenra" begin
     positioned_nodes = [
         (id="a", x=0.0, y=0.0, label="A", color="#2563eb"),
         Dict("id" => "b", "x" => 1.0, "y" => 1.0, "label" => "B", "color" => "#059669"),
@@ -406,25 +406,25 @@ using Graphs
     @test isempty(interaction_events(interaction_state))
     @test interaction_state.connected == false
 
-    bridge = LargeGraphs._interaction_bridge(interaction_state)
+    bridge = Tenra._interaction_bridge(interaction_state)
     @test bridge["targetName"] == "largegraphs_events"
     @test bridge["sessionId"] == interaction_state.id
 
-    LargeGraphs._apply_interaction_event!(interaction_state, Dict("eventType" => "connected", "timestamp" => 1.0))
+    Tenra._apply_interaction_event!(interaction_state, Dict("eventType" => "connected", "timestamp" => 1.0))
     @test interaction_state.connected == true
 
-    LargeGraphs._apply_interaction_event!(interaction_state, Dict("eventType" => "hover", "nodeId" => "b", "neighborIds" => ["a", "c"], "timestamp" => 2.0))
+    Tenra._apply_interaction_event!(interaction_state, Dict("eventType" => "hover", "nodeId" => "b", "neighborIds" => ["a", "c"], "timestamp" => 2.0))
     @test hovered_node(interaction_state) == "b"
     @test interaction_events(interaction_state)[end].event_type == :hover
 
-    LargeGraphs._apply_interaction_event!(interaction_state, Dict("eventType" => "select", "nodeId" => "b", "neighborIds" => ["a", "c"], "timestamp" => 3.0))
+    Tenra._apply_interaction_event!(interaction_state, Dict("eventType" => "select", "nodeId" => "b", "neighborIds" => ["a", "c"], "timestamp" => 3.0))
     @test selected_node(interaction_state) == "b"
     @test selected_neighbors(interaction_state) == ["a", "c"]
 
-    LargeGraphs._apply_interaction_event!(interaction_state, Dict("eventType" => "leave", "nodeId" => "b", "timestamp" => 4.0))
+    Tenra._apply_interaction_event!(interaction_state, Dict("eventType" => "leave", "nodeId" => "b", "timestamp" => 4.0))
     @test hovered_node(interaction_state) === nothing
 
-    LargeGraphs._apply_interaction_event!(interaction_state, Dict("eventType" => "clear_selection", "timestamp" => 5.0))
+    Tenra._apply_interaction_event!(interaction_state, Dict("eventType" => "clear_selection", "timestamp" => 5.0))
     @test selected_node(interaction_state) === nothing
     @test isempty(selected_neighbors(interaction_state))
 
@@ -445,7 +445,7 @@ using Graphs
     @test_throws "Edges reference node ids that are missing from the node list" render([(id="1",)], [(source="1", target="2")])
     @test_throws "Duplicate node ids are not supported" render([(id="1",), (id="1",)], [(source="1", target="1")])
 
-    payload = LargeGraphs._graph_payload(viz)
+    payload = Tenra._graph_payload(viz)
     @test payload["nodes"][1]["x"] == 0.0
     @test payload["nodes"][1]["y"] == 0.0
     @test payload["nodes"][2]["x"] == 1.0
@@ -456,7 +456,7 @@ using Graphs
         EdgeSpec[];
         id="quantized",
     )
-    quantized_payload = LargeGraphs._graph_payload(quantized_viz)
+    quantized_payload = Tenra._graph_payload(quantized_viz)
     @test quantized_payload["nodes"][1]["x"] != 0.123456789
     @test quantized_payload["nodes"][1]["y"] != -0.987654321
     @test isapprox(quantized_payload["nodes"][1]["x"], 0.123456789; atol=1.0e-4)
@@ -466,9 +466,9 @@ using Graphs
     @test occursin("large-graphs-jl-root", html)
     @test occursin("window.LargeGraphs.render", html)
     @test occursin("void window.LargeGraphs.render", html)
-    runtime_core = read(joinpath(pkgdir(LargeGraphs), "assets", "runtime-core.js"), String)
-    sigma_viewer = read(joinpath(pkgdir(LargeGraphs), "assets", "sigma-viewer.js"), String)
-    webgpu_viewer = read(joinpath(pkgdir(LargeGraphs), "assets", "webgpu-viewer.js"), String)
+    runtime_core = read(joinpath(pkgdir(Tenra), "assets", "runtime-core.js"), String)
+    sigma_viewer = read(joinpath(pkgdir(Tenra), "assets", "sigma-viewer.js"), String)
+    webgpu_viewer = read(joinpath(pkgdir(Tenra), "assets", "webgpu-viewer.js"), String)
     @test occursin("Loading Sigma.js", sigma_viewer)
     @test occursin("root.__largeGraphsJlRenderToken", runtime_core)
     @test occursin("sigma.kill()", sigma_viewer)
@@ -502,7 +502,7 @@ using Graphs
         camera_ratio=1 / 3,
         label_density=2 / 3,
     )
-    precision_payload = LargeGraphs._graph_payload(precision_viz)
+    precision_payload = Tenra._graph_payload(precision_viz)
     @test !haskey(precision_payload["nodes"][1], "size")
     @test !haskey(precision_payload["config"], "background")
     @test precision_payload["nodes"][1]["x"] == 0.333313
@@ -547,7 +547,7 @@ using Graphs
     @test occursin("<!doctype html>", exported)
     @test occursin("large-graphs-jl-root", exported)
     @test occursin("window.LargeGraphsOffline.render", exported)
-    @test occursin("normalizePayload", read(joinpath(pkgdir(LargeGraphs), "assets", "offline-viewer.js"), String))
+    @test occursin("normalizePayload", read(joinpath(pkgdir(Tenra), "assets", "offline-viewer.js"), String))
     @test !occursin("cdn.jsdelivr.net", exported)
 
     output_sigma = joinpath(tempdir, "graph-sigma.html")
@@ -582,19 +582,19 @@ end
             sfdp_method=method, seed=27, iterations, extent=2.0).nodes
     end
     xy(nodes) = [(p.x, p.y) for p in nodes]
-    nl = LargeGraphs.NetworkLayout
+    nl = Tenra.NetworkLayout
     initial = first(nl.LayoutIterator(nl.SFDP(seed=27, iterations=1), g))
     direct = place(:direct; iterations=1)
-    @test xy(direct) == xy(LargeGraphs._points_to_nodes(direct, initial; extent=2.0))
+    @test xy(direct) == xy(Tenra._points_to_nodes(direct, initial; extent=2.0))
     @test xy(place(:networklayout; iterations=1)) ==
-          xy(LargeGraphs._points_to_nodes(direct, nl.SFDP(seed=27, iterations=1)(g); extent=2.0))
+          xy(Tenra._points_to_nodes(direct, nl.SFDP(seed=27, iterations=1)(g); extent=2.0))
     @test xy(place(:auto)) == xy(place(:direct))
     @test all(p -> max(abs(p.x), abs(p.y)) <= 2.0, place(:direct))
     @test_throws ArgumentError place(:unknown)
 
     xs, ys = [0., 3., 0.], [0., 0., 4.]
     dx, dy, energy = similar(xs), similar(ys), similar(xs)
-    LargeGraphs._sfdp_sweep!(xs, ys, dx, dy, energy, path_graph(3), 0.5, 0.2, 1.0)
+    Tenra._sfdp_sweep!(xs, ys, dx, dy, energy, path_graph(3), 0.5, 0.2, 1.0)
     @test energy[1] ≈ 9^2 + 0.05^2
     @test dx[1] ≈ 4.5 / sqrt(energy[1])
     @test dy[1] ≈ -0.025 / sqrt(energy[1])
@@ -606,11 +606,11 @@ end
     g = path_graph(n)
     xs = [sin(i * 0.13) for i in 1:n]
     ys = [cos(i * 0.07) for i in 1:n]
-    grid = LargeGraphs._sfdp_grid(n)
+    grid = Tenra._sfdp_grid(n)
     direct = (zeros(n), zeros(n), zeros(n))
     approx = (zeros(n), zeros(n), zeros(n))
-    LargeGraphs._sfdp_sweep!(xs, ys, direct..., g, 0.1, 0.2, 1.0)
-    LargeGraphs._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
+    Tenra._sfdp_sweep!(xs, ys, direct..., g, 0.1, 0.2, 1.0)
+    Tenra._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
     @test sort(grid.order) == collect(1:n)
     @test sum(grid.mass) == n
     @test grid.offsets[1] == 1 && grid.offsets[end] == n + 1
@@ -619,7 +619,7 @@ end
 
     fill!(xs, 0.0)
     fill!(ys, 0.0)
-    LargeGraphs._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
+    Tenra._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
     @test all(iszero, approx[3])
     @test length(grid.active) == 1
 
@@ -646,8 +646,8 @@ end
         end
         html = sprint(show, MIME"text/html"(), graph)
         json = match(r"<script type=\"application/json\"[^>]*>(.*?)</script>"s, html).captures[1]
-        decoded = LargeGraphs.JSON3.read(json, Dict{String,Any})
-        @test decoded == LargeGraphs._graph_payload(graph)
+        decoded = Tenra.JSON3.read(json, Dict{String,Any})
+        @test decoded == Tenra._graph_payload(graph)
         @test decoded["nodes"][1]["label"] == ""
         @test decoded["nodes"][2]["label"] == "</script>"
         @test !haskey(decoded["nodes"][1], "size")

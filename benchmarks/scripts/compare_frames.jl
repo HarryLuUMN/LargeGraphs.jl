@@ -1,4 +1,4 @@
-using Graphs, LargeGraphs, JSON3
+using Graphs, Tenra, JSON3
 const LG_ONLY = get(ENV, "LG_ONLY", "0") == "1"
 if !LG_ONLY
     using CairoMakie, GraphMakie

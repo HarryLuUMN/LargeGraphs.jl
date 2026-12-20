@@ -1,4 +1,4 @@
-using LargeGraphs, Graphs, JSON3
+using Tenra, Graphs, JSON3
 include(joinpath(@__DIR__, "..", "src", "Scenarios.jl"))
 function edge_list(path)
     g = SimpleGraph(0)
@@ -23,7 +23,7 @@ function fixture(spec, out)
         build_graph(Scenario("pa", :preferential_attachment, n, 3/n, 55))
     data = layout_graph(g; layout=:force_directed, algorithm=:sfdp, iterations=80, seed=156)
     graph = assemble_graph(data; config=SigmaConfig(width="1200px", height="800px"))
-    p = LargeGraphs._graph_payload(graph; compact=true)
+    p = Tenra._graph_payload(graph; compact=true)
     ids = Dict(node.id => i-1 for (i, node) in enumerate(p["nodes"]))
     xy = Float32[v for node in p["nodes"] for v in (node.x, node.y)]
     links = UInt32[ids[id] for e in p["edges"] for id in (e.source, e.target)]

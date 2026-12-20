@@ -58,7 +58,7 @@ end
 """
     SigmaGraph
 
-Normalized graph object used by `LargeGraphs` for HTML rendering and export.
+Normalized graph object used by `Tenra` for HTML rendering and export.
 The `runtime` field stores the requested browser runtime (`:auto`, `:sigma`,
 `:webgpu`, or `:offline_canvas`).
 """

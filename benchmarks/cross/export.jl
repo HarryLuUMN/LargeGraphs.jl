@@ -1,4 +1,4 @@
-using LargeGraphs, JSON3, Graphs
+using Tenra, JSON3, Graphs
 
 include(joinpath(@__DIR__, "..", "src", "Scenarios.jl"))
 
@@ -20,7 +20,7 @@ function export_pair(out, n, rounds)
         for method in (iseven(i) ? ("Previous","Packed") : ("Packed","Previous"))
             packed=method=="Packed"
             path=base*"-"*method*".html"
-            LargeGraphs._RUNTIME_ASSETS[:offline_canvas]=read(packed ? "assets/offline-viewer.js" : joinpath(out,"before.js"),String)
+            Tenra._RUNTIME_ASSETS[:offline_canvas]=read(packed ? "assets/offline-viewer.js" : joinpath(out,"before.js"),String)
             GC.gc()
             t=time_ns()
             view=packed ? packed_graph(g,pos;config=CONFIG) : assemble_graph(data;config=CONFIG)

@@ -1,4 +1,4 @@
-using LargeGraphs, Graphs
+using Tenra, Graphs
 for n in [1000,2708,4039,10000]
     name = joinpath(only(ARGS), string(n))
     ij = reinterpret(UInt32,read(name*".ij"))
@@ -14,7 +14,7 @@ for n in [1000,2708,4039,10000]
     @assert direct == Float32[v for node in ref.nodes for v in (node.x, node.y)]
     # The fixed fixtures use the compact exporter's quantized coordinates.
     graph = assemble_graph(ref; config=SigmaConfig(width="1200px",height="800px"))
-    compact = LargeGraphs._graph_payload(graph; compact=true)["nodes"]
+    compact = Tenra._graph_payload(graph; compact=true)["nodes"]
     fixed = Float32[v for node in compact for v in (node.x, node.y)]
     @assert read(name*".xy")==reinterpret(UInt8,fixed)
     println(n," nodes, ",ne(g)," edges, identical raw Float64 and Float32 coordinates, compact fixture bytes match")

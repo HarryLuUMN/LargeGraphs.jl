@@ -1,4 +1,4 @@
-using Graphs, LargeGraphs, JSON3, GraphMakie, CairoMakie
+using Graphs, Tenra, JSON3, GraphMakie, CairoMakie
 import GLMakie, WGLMakie, Bonito
 include(joinpath(@__DIR__, "..", "src", "Scenarios.jl"))
 
@@ -59,7 +59,7 @@ function makie_frame(g, xy, method, path)
 end
 
 function offline_frame(data, method, path)
-    LargeGraphs._RUNTIME_ASSETS[:offline_canvas] = VIEWERS[method]
+    Tenra._RUNTIME_ASSETS[:offline_canvas] = VIEWERS[method]
     GC.gc()
     start = time_ns()
     savehtml(path, assemble_graph(data; config=CONFIG))
@@ -89,7 +89,7 @@ function benchmark(worker, output, g)
     n = nv(g)
     data = layout_graph(g; layout=:force_directed, algorithm=:sfdp, iterations=80, seed=156)
     @assert length(data.nodes)==n && length(data.edges)==ne(g)
-    payload = LargeGraphs._graph_payload(assemble_graph(data; config=CONFIG); compact=true)
+    payload = Tenra._graph_payload(assemble_graph(data; config=CONFIG); compact=true)
     xy = [Point2f(p.x,p.y) for p in payload["nodes"]]
     @assert length(xy)==n && all(p -> all(isfinite,p), xy)
     for i in 0:10

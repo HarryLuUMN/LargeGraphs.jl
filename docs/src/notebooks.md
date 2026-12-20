@@ -2,7 +2,7 @@
 
 ## Environment Setup
 
-In an IJulia notebook, activate the environment that contains `LargeGraphs`
+In an IJulia notebook, activate the environment that contains `Tenra`
 before importing the package:
 
 ```julia
@@ -14,7 +14,7 @@ Pkg.instantiate()
 Then load the package:
 
 ```julia
-using LargeGraphs
+using Tenra
 ```
 
 ## Rendering
@@ -68,7 +68,7 @@ For notebook exploration, you can capture click and hover state back into Julia:
 
 ```julia
 using IJulia
-using LargeGraphs
+using Tenra
 
 state = InteractionState()
 
@@ -104,7 +104,7 @@ output only needs positions and edges. The general layout API remains useful
 when you also need node metadata.
 
 ```julia
-using Graphs, LargeGraphs
+using Graphs, Tenra
 g = barabasi_albert(25_000, 3; seed=55)
 xy = sfdp_positions(g; iterations=80, seed=156)
 packed_graph(g, xy)
@@ -127,7 +127,7 @@ For a large graph with known positions, [`packed_graph`](@ref) returns
 a self-contained HTML view. Use the result as the last expression in a cell.
 
 ```julia
-using Graphs, LargeGraphs
+using Graphs, Tenra
 g = barabasi_albert(2_000, 2; seed=42)
 xy = [(sqrt(i)*cos(2.4i), sqrt(i)*sin(2.4i)) for i in vertices(g)]
 view = packed_graph(g, xy; simulation=true, config=SigmaConfig(height="620px"))

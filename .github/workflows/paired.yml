@@ -63,7 +63,7 @@ jobs:
           path: ~/.julia/compiled
           key: paired-v1-${{ runner.os }}-${{ hashFiles('benchmarks/Manifest.toml') }}
       - name: Compile the shared Julia environment
-        run: xvfb-run -a julia --project=benchmarks -e 'using Pkg; Pkg.precompile(["CairoMakie","GraphMakie","GLMakie","WGLMakie","Bonito","LargeGraphs"]); using GraphMakie, CairoMakie, GLMakie, WGLMakie, Bonito, LargeGraphs'
+        run: xvfb-run -a julia --project=benchmarks -e 'using Pkg; Pkg.precompile(["CairoMakie","GraphMakie","GLMakie","WGLMakie","Bonito","Tenra"]); using GraphMakie, CairoMakie, GLMakie, WGLMakie, Bonito, Tenra'
       - uses: actions/cache/save@v4
         if: steps.compiled.outputs.cache-hit != 'true'
         with:

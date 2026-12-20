@@ -1,4 +1,4 @@
-using Graphs, LargeGraphs, JSON3
+using Graphs, Tenra, JSON3
 include(joinpath(@__DIR__, "..", "src", "Scenarios.jl"))
 function stress(n)
     g = build_graph(Scenario("pa",:preferential_attachment,n,3/n,55))

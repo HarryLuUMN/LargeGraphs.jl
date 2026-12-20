@@ -1,6 +1,6 @@
 # Alpha Status
 
-`LargeGraphs` is currently positioned as an alpha-stage package for
+`Tenra` is currently positioned as an alpha-stage package for
 notebook-first graph visualization in Julia.
 
 ## Best Fit
@@ -61,7 +61,7 @@ to evaluate:
 - standalone HTML output that is lightweight enough to share quickly
 
 The current benchmark story is strong enough to justify initial trials: the
-latest smoke benchmark favors `LargeGraphs` on both total runtime and artifact
+latest smoke benchmark favors `Tenra` on both total runtime and artifact
 size for the checked scenarios. That does not replace a full benchmark suite,
 but it is a good reason to start collecting early-user feedback now instead of
 waiting for perfect coverage.

@@ -1,6 +1,6 @@
 # Pipeline Guide
 
-`LargeGraphs` supports three related workflows, but the staged pipeline is the recommended default when you want control, reuse, or benchmarking clarity.
+`Tenra` supports three related workflows, but the staged pipeline is the recommended default when you want control, reuse, or benchmarking clarity.
 
 ## Workflow selection
 
@@ -20,7 +20,7 @@ Use the staged pipeline when you want to:
 - export one layout to several artifacts
 
 ```julia
-using LargeGraphs
+using Tenra
 
 layouted = layout_graph(
     nodes,
@@ -70,7 +70,7 @@ Use direct `Graphs.jl` rendering when your upstream pipeline already produces `G
 
 ```julia
 using Graphs
-using LargeGraphs
+using Tenra
 
 g = path_graph(6)
 

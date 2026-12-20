@@ -1,7 +1,7 @@
 # API Reference
 
 ```@docs
-LargeGraphs
+Tenra
 NodeSpec
 EdgeSpec
 GraphEvent
@@ -372,7 +372,7 @@ required.
 
 The `:gpu` backend is currently experimental and implemented only for the
 Fruchterman-Reingold path through the optional `CUDA.jl` package extension. If
-CUDA is not installed or not functional on the active machine, LargeGraphs
+CUDA is not installed or not functional on the active machine, Tenra
 falls back to the CPU implementation and emits a warning.
 
 ### `savehtml`

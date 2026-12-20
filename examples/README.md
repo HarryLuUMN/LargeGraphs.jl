@@ -1,4 +1,4 @@
-# LargeGraphs Examples
+# Tenra Examples
 
 This directory is organized by workflow rather than by feature list.
 
@@ -132,7 +132,7 @@ the exact coordinates and edge list from the offline example, checks graph
 counts, and renders with GLMakie and WGLMakie. The artifact includes the
 two standalone browser pages and the rendered frames. Serve the extracted
 directory locally and open `makie.html` for WGLMakie or `million.html` for
-the custom LargeGraphs demo. This is a single demonstration with different
+the custom Tenra demo. This is a single demonstration with different
 styles and storage formats, separate from the repeated frame benchmarks.
 
 ### Local Julia notebook
@@ -140,7 +140,7 @@ styles and storage formats, separate from the repeated frame benchmarks.
 [MillionGraphs.ipynb](million/MillionGraphs.ipynb) embeds the synthetic demo
 and reconstructs its graph in Julia. Start with the first two code cells in
 IJulia 1.12. The remaining cells create a separate package environment and
-display each result inline. LargeGraphs retains its viewer controls.
+display each result inline. Tenra retains its viewer controls.
 GLMakie renders offscreen and WGLMakie uses a standalone WebGL canvas.
 Pan or zoom these two previews and double-click to reset the viewport.
 GL timings include pixel readback. Web timings separate Julia export

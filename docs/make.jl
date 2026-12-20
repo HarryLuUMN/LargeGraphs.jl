@@ -1,9 +1,9 @@
 using Documenter
-using LargeGraphs
+using Tenra
 
 makedocs(
-    sitename = "LargeGraphs.jl",
-    modules = [LargeGraphs],
+    sitename = "Tenra.jl",
+    modules = [Tenra],
     format = Documenter.HTML(prettyurls = get(ENV, "CI", "false") == "true"),
     pages = [
         "Home" => "index.md",
@@ -18,6 +18,6 @@ makedocs(
 )
 
 deploydocs(
-    repo = "github.com/HarryLuUMN/LargeGraphs.jl.git",
+    repo = "github.com/HarryLuUMN/tenra.jl.git",
     devbranch = "master",
 )

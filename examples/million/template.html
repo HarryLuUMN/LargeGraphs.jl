@@ -1,13 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LargeGraphs.jl · 百万节点</title>
+<title>Tenra.jl · 百万节点</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#060c18;color:#e9f6ff;font:14px system-ui,sans-serif}canvas{position:absolute;top:0;left:0;cursor:grab;touch-action:none;transform-origin:0 0}canvas:active{cursor:grabbing}
 header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 3%;pointer-events:none;gap:12px}header{top:0;background:linear-gradient(#060c18,transparent)}footer{bottom:0;background:linear-gradient(transparent,#060c18)}
 strong{font-size:21px;letter-spacing:-.5px}i{color:#5ff2d6;font-style:normal}small{display:block;letter-spacing:1px;color:#a6b8cb;margin-top:6px}b{font:600 18px ui-monospace,monospace}section,nav{display:flex;gap:24px}nav{gap:6px;pointer-events:auto;align-items:center}button,output{border:1px solid #335067;background:#0b192bf5;color:inherit;padding:10px 14px;border-radius:9px;font:inherit}button{cursor:pointer}button:hover{border-color:#5ff2d6}output{border:none;color:#6bf4d9;font-family:monospace}#wait{position:fixed;top:48%;width:100%;text-align:center;color:#77e5d0} @media(max-width:720px){header,footer{flex-direction:column;align-items:flex-start}section{gap:14px}b{font-size:15px}button{padding:9px 12px}}
 </style>
 <canvas></canvas><div id="wait">正在绘制 1,000,000 个节点…</div>
-<header><div><strong>LargeGraphs<i>.jl</i></strong><small>百万节点 · 合成社群网络</small></div>
+<header><div><strong>Tenra<i>.jl</i></strong><small>百万节点 · 合成社群网络</small></div>
 <section><div><b>1,000,000</b><small>节点</small></div><div><b>3,000,000</b><small>边</small></div><div><b>1,000</b><small>社群</small></div></section></header>
 <footer><div id="note">滚轮缩放 · 拖动平移 · 双击深入社群<small>20 个颜色分区 · 社群内部采用 SFDP 布局</small></div>
 <nav><button id="home">全图</button><button id="focusBtn">深入社群</button><button id="minus">−</button><output>1×</output><button id="plus">+</button></nav></footer>

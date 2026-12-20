@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="new_logo.png" width="300" alt="LargeGraphs.jl">
+  <img src="docs/tenra.webp" width="100%" alt="Tenra.jl">
 </p>
 
-# LargeGraphs.jl
+# 天羅 · Tenra.jl
 
-**Fastest first frame on all 9 benchmark graphs** among seven viewers tested in CPU-only Chromium. At **100,000 nodes and 299,994 edges**, LargeGraphs.jl drew the graph in **177 ms**. The fastest alternative, D3 Canvas, took **530 ms**.
+The Julia package formerly known as **LargeGraphs.jl** now uses `using Tenra`. The package UUID is unchanged. For the standalone browser engine, see [Tenra for JavaScript](https://github.com/HarryLuUMN/tenra).
+
+**Fastest first frame on all 9 benchmark graphs** among seven viewers tested in CPU-only Chromium. At **100,000 nodes and 299,994 edges**, Tenra.jl drew the graph in **177 ms**. The fastest alternative, D3 Canvas, took **530 ms**.
 
 Build interactive graphs in Julia, drag nodes in a live force layout, and share a self-contained HTML file that runs offline.
 
@@ -12,7 +14,7 @@ Build interactive graphs in Julia, drag nodes in a live force layout, and share 
 
 ## Benchmarks
 
-| Task | Nodes | LargeGraphs.jl | Fastest alternative | Speedup |
+| Task | Nodes | Tenra.jl | Fastest alternative | Speedup |
 | :--- | ---: | ---: | ---: | ---: |
 | First frame | 1,000 | **13.6 ms** | D3 Canvas · 14.1 ms | 1.04× |
 | First frame | 10,000 | **31.9 ms** | D3 Canvas · 67.6 ms | 2.12× |
@@ -33,11 +35,11 @@ The table reports medians of five trials after warmup. Each comparison ran on on
 
 ## Quick start
 
-Install LargeGraphs.jl and Graphs.jl in a Julia 1.9 or newer environment. For Jupyter, use the environment associated with your IJulia kernel.
+Install Tenra.jl and Graphs.jl in a Julia 1.9 or newer environment. For Jupyter, use the environment associated with your IJulia kernel.
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/HarryLuUMN/LargeGraphs.jl.git")
+Pkg.add(url="https://github.com/HarryLuUMN/tenra.jl.git")
 Pkg.add("Graphs")
 ```
 
@@ -46,7 +48,7 @@ Pkg.add("Graphs")
 Run this in a notebook or a Julia session. The last line displays the graph inline in Jupyter. You can also open `network.html` in a browser.
 
 ```julia
-using Graphs, LargeGraphs
+using Graphs, Tenra
 
 g = barabasi_albert(2_000, 2; seed=42)
 xy = [(sqrt(i) * cos(2.4i), sqrt(i) * sin(2.4i)) for i in vertices(g)]
@@ -86,7 +88,7 @@ The packed viewer accepts a coordinate pair for every vertex in vertex order, on
 ### Start from plain Julia collections
 
 ```julia
-using LargeGraphs
+using Tenra
 
 nodes = [
     (id="a", label="Alice", color="#2563eb"),
@@ -133,7 +135,7 @@ sh assets/raster/build-force.sh
 
 ## Documentation and examples
 
-LargeGraphs.jl is in [alpha](docs/src/alpha-status.md). The packed viewer and live layout are experimental.
+Tenra.jl is in [alpha](docs/src/alpha-status.md). The packed viewer and live layout are experimental.
 
 - [Notebook guide](docs/src/notebooks.md) · [Graphs.jl inputs](examples/demo_graphsjl.ipynb) · [Gallery](https://github.com/HarryLuUMN/LargeGraphGallery)
 - [Layout guide](docs/src/layout-guide.md) · [Pipeline guide](docs/src/pipeline.md) · [API reference](docs/src/api.md)

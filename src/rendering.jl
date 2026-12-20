@@ -164,7 +164,7 @@ function _write_standalone_html(io::IO, value::SigmaGraph; self_contained=true, 
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <title>LargeGraphs Demo</title>
+      <title>Tenra Demo</title>
     </head>
     <body>
     """)

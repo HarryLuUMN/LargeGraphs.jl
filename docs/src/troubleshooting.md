@@ -2,7 +2,7 @@
 
 ## Package import problems
 
-If `using LargeGraphs` fails in a notebook, the notebook kernel is probably
+If `using Tenra` fails in a notebook, the notebook kernel is probably
 running a different environment than the one where the package was installed.
 Activate the intended environment explicitly in the notebook.
 
@@ -24,7 +24,7 @@ If you need a self-contained GPU-oriented export path, try
 `runtime=:webgpu` is experimental.
 
 - On browsers without WebGPU, the runtime should fall back to WebGL automatically.
-- If renderer initialization still fails, LargeGraphs falls back to the offline
+- If renderer initialization still fails, Tenra falls back to the offline
   canvas export path and shows the error details in the stage.
 - Open the browser developer console first when you need to confirm whether the
   browser exposed WebGPU and whether PixiJS selected WebGPU or WebGL.

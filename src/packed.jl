@@ -81,7 +81,7 @@ end
 
 function savehtml(path::AbstractString, g::PackedGraph)
     open(path,"w") do io
-        print(io,"<!doctype html><html><head><meta charset=\"utf-8\"><title>LargeGraphs</title></head><body>")
+        print(io,"<!doctype html><html><head><meta charset=\"utf-8\"><title>Tenra</title></head><body>")
         show(io,MIME"text/html"(),g)
         print(io,"</body></html>")
     end

@@ -1,4 +1,4 @@
-using Graphs, LargeGraphs, JSON3, CairoMakie, GraphMakie, Base64
+using Graphs, Tenra, JSON3, CairoMakie, GraphMakie, Base64
 const config=SigmaConfig(height="800px",width="1200px")
 function parse_graph(path,n)
     edges=reinterpret(UInt32,read(path))
@@ -20,7 +20,7 @@ function run(req)
     pipeline=req.track in ("pipeline","direct")
     # Loading the viewer source is independent of the graph and done once per revision.
     if req.method=="LargeGraphs" && !pipeline
-        LargeGraphs._RUNTIME_ASSETS[:offline_canvas]=read("public/lg.js",String)
+        Tenra._RUNTIME_ASSETS[:offline_canvas]=read("public/lg.js",String)
     end
     start=time_ns()
     g=parse_graph(pipeline ? "request.ij" : name*".ij",n)

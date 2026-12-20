@@ -1,5 +1,5 @@
-using LargeGraphs, Graphs, JSON3, Statistics
-include(joinpath(pkgdir(LargeGraphs), "benchmarks", "src", "Scenarios.jl"))
+using Tenra, Graphs, JSON3, Statistics
+include(joinpath(pkgdir(Tenra), "benchmarks", "src", "Scenarios.jl"))
 
 function trial(g, config, path, seed, options)
     t0 = time_ns()

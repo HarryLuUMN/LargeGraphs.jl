@@ -1,12 +1,12 @@
 using CairoMakie
 using GraphMakie
 using Graphs
-using LargeGraphs
+using Tenra
 using Random
 
 abstract type BenchmarkBackend end
 
-struct LargeGraphsBackend <: BenchmarkBackend
+struct TenraBackend <: BenchmarkBackend
 end
 
 struct GraphMakieBackend <: BenchmarkBackend
@@ -17,16 +17,16 @@ struct BenchmarkRun
     artifact_bytes::Int
 end
 
-backend_name(::LargeGraphsBackend) = "LargeGraphs"
+backend_name(::TenraBackend) = "LargeGraphs"
 backend_name(::GraphMakieBackend) = "GraphMakie"
 
-artifact_extension(::LargeGraphsBackend) = "html"
+artifact_extension(::TenraBackend) = "html"
 artifact_extension(::GraphMakieBackend) = "png"
 
-default_backends() = BenchmarkBackend[LargeGraphsBackend(), GraphMakieBackend()]
+default_backends() = BenchmarkBackend[TenraBackend(), GraphMakieBackend()]
 
 function run_backend_once(
-    ::LargeGraphsBackend,
+    ::TenraBackend,
     graph::Graphs.AbstractGraph,
     output_path::AbstractString;
     layout_seed::Int,
@@ -34,7 +34,7 @@ function run_backend_once(
     config = SigmaConfig(width="1200px", height="800px", hide_edges_on_move=true)
 
     layouted, layout_ms = _time_ms() do
-        LargeGraphs.layout_graph(
+        Tenra.layout_graph(
             graph;
             layout=:force_directed,
             algorithm=:sfdp,
@@ -44,11 +44,11 @@ function run_backend_once(
     end
 
     sigma_graph, assemble_ms = _time_ms() do
-        LargeGraphs.assemble_graph(layouted; config=config)
+        Tenra.assemble_graph(layouted; config=config)
     end
 
     _, export_ms = _time_ms() do
-        LargeGraphs.savehtml(output_path, sigma_graph)
+        Tenra.savehtml(output_path, sigma_graph)
     end
 
     BenchmarkRun(

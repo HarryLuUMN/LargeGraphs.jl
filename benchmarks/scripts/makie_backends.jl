@@ -1,4 +1,4 @@
-using GraphMakie, Graphs, LargeGraphs, JSON3
+using GraphMakie, Graphs, Tenra, JSON3
 if ARGS[1] == "GLMakie"
     using GLMakie
     GLMakie.activate!(; visible=false, px_per_unit=1)

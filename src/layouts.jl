@@ -655,7 +655,7 @@ function _gpu_force_directed_layout(nodes::Vector{NodeSpec}, edges::Vector{EdgeS
     algorithm === :fruchterman_reingold || error("GPU backend currently supports only :fruchterman_reingold")
     implementation = _gpu_force_directed_layout_impl()
     if isnothing(implementation) || !_gpu_force_directed_backend_available()
-        @warn "LargeGraphs GPU layout requested but CUDA is unavailable; falling back to the CPU Fruchterman-Reingold layout"
+        @warn "Tenra GPU layout requested but CUDA is unavailable; falling back to the CPU Fruchterman-Reingold layout"
         return _fruchterman_reingold_layout(nodes, edges; kwargs...)
     end
     implementation(nodes, edges; kwargs...)

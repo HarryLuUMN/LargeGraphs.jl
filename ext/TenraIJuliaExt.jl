@@ -1,15 +1,15 @@
-module LargeGraphsIJuliaExt
+module TenraIJuliaExt
 
 using IJulia
-using LargeGraphs
+using Tenra
 
 const INTERACTION_TARGET = "largegraphs_events"
-const STATE_REGISTRY = Dict{String, LargeGraphs.InteractionState}()
+const STATE_REGISTRY = Dict{String, Tenra.InteractionState}()
 const TARGET_REGISTERED = Ref(false)
 
-function LargeGraphs._interaction_bridge(state::LargeGraphs.InteractionState)
+function Tenra._interaction_bridge(state::Tenra.InteractionState)
     _register_target!()
-    LargeGraphs._register_interaction_state!(state)
+    Tenra._register_interaction_state!(state)
     STATE_REGISTRY[state.id] = state
     return Dict(
         "targetName" => INTERACTION_TARGET,
@@ -31,7 +31,7 @@ function IJulia.CommManager.register_comm(comm::IJulia.Comm{:largegraphs_events}
         incoming_data = get(incoming.content, "data", Dict{String, Any}())
         incoming_session_id = get(incoming_data, "sessionId", session_id)
         if !isnothing(incoming_session_id) && haskey(STATE_REGISTRY, incoming_session_id)
-            LargeGraphs._apply_interaction_event!(STATE_REGISTRY[incoming_session_id], incoming_data)
+            Tenra._apply_interaction_event!(STATE_REGISTRY[incoming_session_id], incoming_data)
         end
         nothing
     end
@@ -40,7 +40,7 @@ function IJulia.CommManager.register_comm(comm::IJulia.Comm{:largegraphs_events}
         incoming_data = get(incoming.content, "data", Dict{String, Any}())
         incoming_session_id = get(incoming_data, "sessionId", session_id)
         if !isnothing(incoming_session_id) && haskey(STATE_REGISTRY, incoming_session_id)
-            LargeGraphs._apply_interaction_event!(
+            Tenra._apply_interaction_event!(
                 STATE_REGISTRY[incoming_session_id],
                 Dict("eventType" => "disconnected", "timestamp" => time()),
             )
@@ -49,7 +49,7 @@ function IJulia.CommManager.register_comm(comm::IJulia.Comm{:largegraphs_events}
     end
 
     if !isnothing(session_id) && haskey(STATE_REGISTRY, session_id)
-        LargeGraphs._apply_interaction_event!(
+        Tenra._apply_interaction_event!(
             STATE_REGISTRY[session_id],
             Dict("eventType" => "connected", "timestamp" => time()),
         )

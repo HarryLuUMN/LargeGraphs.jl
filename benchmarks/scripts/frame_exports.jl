@@ -1,5 +1,5 @@
-using LargeGraphs, Graphs, JSON3
-include(joinpath(pkgdir(LargeGraphs), "benchmarks", "src", "Scenarios.jl"))
+using Tenra, Graphs, JSON3
+include(joinpath(pkgdir(Tenra), "benchmarks", "src", "Scenarios.jl"))
 
 function measure(g, path, seed)
     GC.gc()

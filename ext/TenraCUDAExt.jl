@@ -1,15 +1,15 @@
-module LargeGraphsCUDAExt
+module TenraCUDAExt
 
 using CUDA
-using LargeGraphs
+using Tenra
 
 function gpu_backend_available()
     CUDA.functional()
 end
 
 function gpu_fruchterman_reingold_layout(
-    nodes::Vector{LargeGraphs.NodeSpec},
-    edges::Vector{LargeGraphs.EdgeSpec};
+    nodes::Vector{Tenra.NodeSpec},
+    edges::Vector{Tenra.EdgeSpec};
     iterations=100,
     seed=nothing,
     extent=1.0,
@@ -17,13 +17,13 @@ function gpu_fruchterman_reingold_layout(
     cooling=0.9,
 )
     count = length(nodes)
-    count == 0 && return LargeGraphs.NodeSpec[]
-    count == 1 && return [LargeGraphs._with_position(only(nodes), 0.0, 0.0)]
+    count == 0 && return Tenra.NodeSpec[]
+    count == 1 && return [Tenra._with_position(only(nodes), 0.0, 0.0)]
 
-    xs0, ys0 = LargeGraphs._initial_positions(nodes; seed=seed, extent=extent)
+    xs0, ys0 = Tenra._initial_positions(nodes; seed=seed, extent=extent)
     xs = CuArray(Float32.(xs0))
     ys = CuArray(Float32.(ys0))
-    indexed_edges = LargeGraphs._edge_indices(nodes, edges)
+    indexed_edges = Tenra._edge_indices(nodes, edges)
     sources = isempty(indexed_edges) ? CuArray(Int32[]) : CuArray(Int32[first(edge) for edge in indexed_edges])
     targets = isempty(indexed_edges) ? CuArray(Int32[]) : CuArray(Int32[last(edge) for edge in indexed_edges])
 
@@ -66,8 +66,8 @@ function gpu_fruchterman_reingold_layout(
         temperature *= Float32(cooling)
     end
 
-    xs_host, ys_host = LargeGraphs._rescale_positions(Float64.(Array(xs)), Float64.(Array(ys)); extent=extent)
-    [LargeGraphs._with_position(node, xs_host[index], ys_host[index]) for (index, node) in pairs(nodes)]
+    xs_host, ys_host = Tenra._rescale_positions(Float64.(Array(xs)), Float64.(Array(ys)); extent=extent)
+    [Tenra._with_position(node, xs_host[index], ys_host[index]) for (index, node) in pairs(nodes)]
 end
 
 end

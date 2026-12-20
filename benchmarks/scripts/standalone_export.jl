@@ -1,5 +1,5 @@
-using LargeGraphs, Graphs, JSON3, Statistics
-include(joinpath(pkgdir(LargeGraphs), "benchmarks", "src", "Scenarios.jl"))
+using Tenra, Graphs, JSON3, Statistics
+include(joinpath(pkgdir(Tenra), "benchmarks", "src", "Scenarios.jl"))
 function bench(g)
     cfg = SigmaConfig(width="1200px",height="800px",hide_edges_on_move=true)
     v = assemble_graph(layout_graph(g; layout=:random,seed=7);config=cfg)

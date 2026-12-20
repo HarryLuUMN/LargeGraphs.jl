@@ -5,7 +5,7 @@ For the SFDP, HTML export and offline canvas performance comparison, see the
 
 This subproject provides a runnable benchmark scaffold to compare rendering-focused graph visualization work between:
 
-- `LargeGraphs` (interactive Sigma.js HTML export)
+- `Tenra` (interactive Sigma.js HTML export)
 - `GraphMakie` (Makie figure rasterization to PNG via Cairo)
 
 The benchmark measures end-to-end artifact generation from the same input graphs per scenario.
@@ -63,7 +63,7 @@ You can customize scenario sizes and density by editing `src/Scenarios.jl` or by
 
 This scaffold intentionally compares the same task class for both backends: generate a visual artifact from a graph scenario.
 
-- `LargeGraphs`: `NetworkLayout.jl`-backed force layout, graph assembly, and standalone HTML export
+- `Tenra`: `NetworkLayout.jl`-backed force layout, graph assembly, and standalone HTML export
 - `GraphMakie`: plot construction and PNG export
 
 The backends target different output media, so this first scaffold is a practical starting point rather than a final authoritative performance ranking.
