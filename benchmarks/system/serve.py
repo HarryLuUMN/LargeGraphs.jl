@@ -58,7 +58,7 @@ class H(SimpleHTTPRequestHandler):
                     with (path/'samples.jsonl').open('a') as f:print(json.dumps(row),file=f)
                     print(j,row.get('invalid') or row.get('error') or row.get('first') or row.get('total'),flush=True)
                     return self.respond(True)
-                if self.path=='/layout/'+str(j['n']) and j['track']=='pipeline':
+                if self.path=='/layout/'+str(j['n']) and j['track'] in ('pipeline','direct'):
                     assert body==Path('public/inputs/%s.ij'%j['n']).read_bytes()
                     Path('request.ij').write_bytes(body)
                     ans=worker('jl',j)

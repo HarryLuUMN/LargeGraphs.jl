@@ -17,7 +17,7 @@ end
 function run(req)
     n=Int(req.n)
     name="public/inputs/$n"
-    pipeline=req.track=="pipeline"
+    pipeline=req.track in ("pipeline","direct")
     # Loading the viewer source is independent of the graph and done once per revision.
     if req.method=="LargeGraphs" && !pipeline
         LargeGraphs._RUNTIME_ASSETS[:offline_canvas]=read("public/lg.js",String)
@@ -26,7 +26,11 @@ function run(req)
     g=parse_graph(pipeline ? "request.ij" : name*".ij",n)
     parsed=time_ns()
     if pipeline
-        ps=positions(g)
+        ps = if req.track=="direct"
+            [(Float32(x), Float32(y)) for (x,y) in sfdp_positions(g; iterations=80, seed=156)]
+        else
+            positions(g)
+        end
         @assert length(ps)==n && all(p->all(isfinite,p),ps)
         write("positions.xy",ps)
         return (;layout=(time_ns()-start)/1e6)

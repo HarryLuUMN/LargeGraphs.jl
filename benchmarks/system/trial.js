@@ -28,7 +28,7 @@ async function start({n,method,track,i,skipped}){
   if(track==="live")return live({n,method,i});
   const root=document.getElementById('plot'),read=readback(root);
   if(method!=='LargeGraphs')root.replaceChildren();
-  const fixed=track!=='pipeline';
+  const fixed=track!=='pipeline'&&track!=='direct';
   const a=fixed?await (await fetch('/inputs/'+n+'.xy')).arrayBuffer():null;
   const b=await (await fetch('/inputs/'+n+'.ij')).arrayBuffer();
   await waitFrame();
@@ -54,7 +54,7 @@ async function start({n,method,track,i,skipped}){
   }
   let last=first;
   res.pan=[];res.zoom=[];res.changed=[];
-  const steps=track==='capacity'?[]:track==='pipeline'?[[1,24]]:[[1,24],[1,-12],[1,8],[1.08,8],[1.16,8],[1.04,8]];
+  const steps=track==='capacity'?[]:!fixed?[[1,24]]:[[1,24],[1,-12],[1,8],[1.08,8],[1.16,8],[1.04,8]];
   for(const [z,x] of steps){
     const before=clock();await move(z,x);const pixels=read();
     res[z===1?'pan':'zoom'].push(clock()-before);

@@ -46,7 +46,7 @@ def main(out,phases):
                      median=st.median(v),q1=quant(v,.25),q3=quant(v,.75),p95=quant(d.get(k+'_raw',v),.95)))
         for t,n in sorted(set((k[0],k[1]) for k in stats)):
             for metric in {'fixed':['first','pan','zoom'],'live':['total','drag'],'host':['total'],
-                           'capacity':['first'],'pipeline':['total']}[t]:
+                           'capacity':['first'],'pipeline':['total'],'direct':['total']}[t]:
                 vals={m:v[metric] for (tr,num,m),v in stats.items() if t==tr and n==num and metric in v}
                 if LG not in vals:continue
                 x=vals.pop(LG);a=st.median(x)

@@ -9,6 +9,7 @@ InteractionState
 SigmaConfig
 SigmaGraph
 packed_graph
+sfdp_positions
 layout_graph
 assemble_graph
 random_layout

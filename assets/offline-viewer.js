@@ -213,6 +213,253 @@
     };
   }
 
+  // Canvas startup is cheaper on small static graphs. Round caps keep the
+  // marker radius in screen pixels and avoid a separate arc per vertex.
+  function batchCanvas(canvas, xy, links, style) {
+    const ctx=canvas.getContext("2d",{alpha:false});
+    if(!ctx)return null;
+    const {width:w,height:h}=canvas;
+    const {cx,cy,fit,radius,background,nodeColor,edgeColor}=style;
+    const points=new Float32Array(xy.length);
+    let cache;
+    function paint(zoom,x,y) {
+      const scale=zoom*fit;
+      for(let i=0;i<xy.length;i+=2){
+        points[i]=w/2+x+(xy[i]-cx)*scale;
+        points[i+1]=h/2+y+(cy-xy[i+1])*scale;
+      }
+      ctx.fillStyle=background;
+      ctx.fillRect(0,0,w,h);
+      ctx.lineCap="butt";ctx.lineWidth=1;ctx.strokeStyle=edgeColor+"b3";
+      for(let i=0;i<links.length;){
+        const end=Math.min(i+1024,links.length);
+        ctx.beginPath();
+        while(i<end){
+          const a=links[i++]*2,b=links[i++]*2;
+          ctx.moveTo(points[a],points[a+1]);ctx.lineTo(points[b],points[b+1]);
+        }
+        ctx.stroke();
+      }
+      ctx.lineCap="round";ctx.lineWidth=2*radius;ctx.strokeStyle=nodeColor;
+      for(let i=0;i<points.length;){
+        const end=Math.min(i+1024,points.length);
+        ctx.beginPath();
+        while(i<end){
+          const a=points[i++],b=points[i++];
+          ctx.moveTo(a,b);ctx.lineTo(a+.001,b);
+        }
+        ctx.stroke();
+      }
+    }
+    function shift(x,y,capture){
+      if(!cache){
+        cache=document.createElement("canvas");
+        cache.width=w;cache.height=h;
+      }
+      if(capture)cache.getContext("2d",{alpha:false}).drawImage(canvas,0,0);
+      ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
+      ctx.drawImage(cache,x,y);
+      return true;
+    }
+    return {paint,shift};
+  }
+
+  // Each edge instance fetches its two positions. The strip covers one pixel
+  // on either side of the major axis. Its interpolated offset gives the same
+  // linear coverage ramp as the two samples of the CPU rasterizer.
+  function graphGL(canvas,xy,links,style) {
+    const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,depth:false,stencil:false,
+      preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:true});
+    if(!gl)return null;
+    const {width:w,height:h}=canvas;
+    const {cx,cy,fit,radius,background,nodeColor,edgeColor}=style;
+    const rows=Math.ceil(xy.length/2048);
+    if(rows>gl.getParameter(gl.MAX_TEXTURE_SIZE) || w>gl.drawingBufferWidth || h>gl.drawingBufferHeight)return null;
+    const program=gl.createProgram();
+    function shader(type,source){
+      const s=gl.createShader(type);
+      gl.shaderSource(s,"#version 300 es\nprecision highp float;\nprecision highp int;\n"+source);
+      gl.compileShader(s);gl.attachShader(program,s);gl.deleteShader(s);
+    }
+    shader(gl.VERTEX_SHADER,`
+      layout(location=1) in uvec2 endpoints;
+      uniform highp sampler2D positions;
+      uniform vec4 transform;
+      uniform vec2 center, pixel;
+      uniform float diameter;
+      uniform bool marker;
+      out float offset;
+      vec2 project(uint i) {
+        vec2 p=texelFetch(positions,ivec2(i&1023u,i>>10u),0).xy;
+        return (p-center)*transform.xy+transform.zw;
+      }
+      void main(){
+        gl_PointSize=diameter;
+        if(marker){
+          gl_Position=vec4(project(uint(gl_VertexID)),0.,1.);
+          offset=0.;
+        }else{
+          vec2 a=project(endpoints.x), b=project(endpoints.y);
+          vec2 d=abs((a-b)/pixel);
+          offset=(gl_VertexID&1)==0?-1.:1.;
+          vec2 axis=d.x>=d.y?vec2(0.,pixel.y):vec2(pixel.x,0.);
+          gl_Position=vec4((gl_VertexID<2?a:b)+axis*offset,0.,1.);
+        }
+      }`);
+    shader(gl.FRAGMENT_SHADER,`
+      uniform vec3 color;
+      uniform float diameter;
+      uniform bool marker;
+      in float offset;
+      out vec4 result;
+      void main(){
+        float a=marker?clamp(diameter*.5-.5-length(gl_PointCoord-.5)*diameter,0.,1.)
+                      :.7*(1.-abs(offset));
+        result=vec4(color,a);
+      }`);
+    gl.linkProgram(program);
+    const edges=gl.createVertexArray();
+    gl.bindVertexArray(edges);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,links,gl.STATIC_DRAW);
+    gl.vertexAttribIPointer(1,2,gl.UNSIGNED_INT,0,0);
+    gl.enableVertexAttribArray(1);gl.vertexAttribDivisor(1,1);
+    gl.bindVertexArray(null);
+    // The marker pass disables the integer input. Its default must also be integer.
+    gl.vertexAttribI4ui(1,0,0,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texStorage2D(gl.TEXTURE_2D,1,gl.RG32F,1024,rows);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)||gl.getError()!==gl.NO_ERROR)return null;
+    gl.useProgram(program);
+    const colorOf=s=>{const c=rgb(s);return [(c>>16)/255,((c>>8)&255)/255,(c&255)/255]};
+    const loc=name=>gl.getUniformLocation(program,name);
+    const camera=loc("transform"),color=loc("color"),marker=loc("marker");
+    const dx=2/w,dy=2/h,stroke=colorOf(edgeColor),fill=colorOf(nodeColor);
+    gl.uniform2f(loc("center"),style.live?w/2:cx,style.live?h/2:cy);
+    gl.uniform2f(loc("pixel"),dx,dy);
+    gl.uniform1f(loc("diameter"),2*radius+2);
+    gl.clearColor(...colorOf(background),1);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    const verts=new Float32Array(rows*2048);
+    let cache;
+    function paint(zoom,x,y,motion,upload) {
+      if(motion||upload){
+        verts.set(motion?motion.positions:xy);
+        gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,1024,rows,gl.RG,gl.FLOAT,verts);
+      }
+      const scale=motion?zoom:fit*zoom;
+      gl.uniform4f(camera,scale*dx,motion?-scale*dy:scale*dy,x*dx,-y*dy);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1i(marker,0);gl.uniform3fv(color,stroke);
+      gl.bindVertexArray(edges);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,links.length/2);
+      gl.bindVertexArray(null);
+      gl.uniform1i(marker,1);gl.uniform3fv(color,fill);
+      gl.drawArrays(gl.POINTS,0,xy.length/2);
+    }
+    function shift(x,y,capture) {
+      if(!cache){
+        const storage=gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER,storage);
+        gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);
+        cache=gl.createFramebuffer();
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,cache);
+        gl.framebufferRenderbuffer(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,storage);
+        if(gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+          gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);cache=null;return false;
+        }
+      }
+      if(capture){
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,cache);
+        gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      }
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,cache);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if(Math.abs(x)<w && Math.abs(y)<h)
+        gl.blitFramebuffer(0,0,w,h,x,-y,w+x,h-y,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+      return true;
+    }
+    return {paint,shift};
+  }
+
+  function wasmCanvas(ctx,module,xy,links,style,colors,size) {
+    const {cx,cy,sx,sy,fit,background,nodeColor,edgeColor}=style;
+    const {width,height}=ctx.canvas;
+    const n=xy.length/2;
+    const rgba = c => (0xff000000 | (c&255)<<16 | (c&65280) | (c>>>16)&255) >>> 0;
+    const bg=rgba(rgb(background)), fg=rgba(rgb(edgeColor)), ink=rgba(rgb(nodeColor));
+    const {memory, paint:rasterize, atlas, __heap_base} = new WebAssembly.Instance(module).exports;
+    const radius = clamp(size * 2.4, 2, 14), tile = 2 * (Math.ceil(radius) + 1);
+    const points=__heap_base.value, indices=points+xy.byteLength, colorStart=indices+links.byteLength;
+    const tiles=colorStart+(colors ? colors.byteLength : 0), mask=tiles+tile*tile*256;
+    const margin=128, area=(width+2*margin)*(height+2*margin);
+    const out=mask+area+(4-area%4)%4;
+    const needed=out+4*area;
+    if (needed>0x7fffffff) throw new RangeError("Scene exceeds 2 GiB");
+    if (needed>memory.buffer.byteLength) memory.grow(Math.ceil((needed-memory.buffer.byteLength)/65536));
+    const buffer=memory.buffer;
+    const projected=new Float32Array(buffer,points,xy.length);
+    new Uint32Array(buffer,indices,links.length).set(links);
+    if(colors){
+      const target=new Uint32Array(buffer,colorStart,n);
+      for(let i=0;i<n;i++)target[i]=rgba(colors[i]);
+    }
+    atlas(tiles,tile,radius);
+    let originX=0, originY=0, left, top, image;
+    function present(panX,panY) {
+      ctx.fillStyle=background;
+      ctx.fillRect(0,0,width,height);
+      if(image)ctx.putImageData(image,left+panX-originX,top+panY-originY);
+    }
+    function paint(zoom,panX,panY,motion) {
+      originX=panX; originY=panY;
+      const scale=fit*zoom, x0=width/2+panX, y0=height/2+panY;
+      let x1=x0-sx*scale/2, x2=x0+sx*scale/2, y1=y0-sy*scale/2, y2=y0+sy*scale/2;
+      if(motion){
+        x1=y1=Infinity;x2=y2=-Infinity;
+        const p=motion.positions;
+        for(let i=0;i<p.length;i+=2){
+          const x=(p[i]-width/2)*zoom+x0, y=(p[i+1]-height/2)*zoom+y0;
+          x1=Math.min(x,x1);x2=Math.max(x,x2);
+          y1=Math.min(y,y1);y2=Math.max(y,y2);
+          projected[i]=x;projected[i+1]=y;
+        }
+      }
+      left=Math.max(-margin,Math.floor(x1-8));
+      top=Math.max(-margin,Math.floor(y1-8));
+      const w=Math.min(width+margin,Math.ceil(x2+8))-left;
+      const h=Math.min(height+margin,Math.ceil(y2+8))-top;
+      if (w<=0 || h<=0) {image=null;present(panX,panY);return;}
+      if(motion){
+        for(let i=0;i<projected.length;i+=2){
+          projected[i]-=left;
+          projected[i+1]-=top;
+        }
+      }else for(let i=0;i<xy.length;i+=2){
+        projected[i]=(xy[i]-cx)*scale+x0-left;
+        projected[i+1]=(cy-xy[i+1])*scale+y0-top;
+      }
+      rasterize(points,n,indices,links.length/2,mask,out,w,h,bg,fg,ink,colors?colorStart:0,tiles,tile);
+      const pixels=new Uint8ClampedArray(buffer,out,4*w*h);
+      if(typeof ImageData!=="undefined") image=new ImageData(pixels,w,h);
+      else {
+        if(!image || image.width!==w || image.height!==h)image=ctx.createImageData(w,h);
+        image.data.set(pixels);
+      }
+      present(panX,panY);
+    }
+    function shift(x,y) {
+      if(Math.abs(x)>margin || Math.abs(y)>margin)return false;
+      present(originX+x,originY+y);
+      return true;
+    }
+    return {paint,shift,padded:true};
+  }
+
   let compiled;
   function kernel() {
     if (compiled !== undefined) return compiled;
@@ -250,44 +497,41 @@
     }
     if (![xmin,xmax,ymin,ymax].every(Number.isFinite)) throw new RangeError("Nonfinite coordinate");
     for (let i=0; i<links.length; i++) if (links[i]>=n) throw new RangeError("Invalid endpoint");
-    const module = kernel();
-    if (!module || width*height>4000000 || Math.max(width,height)>4096 || Math.min(width,height)<=72) {
-      const hex = c => "#" + (c&0xffffff).toString(16).padStart(6,"0");
-      const nodes = Array.from({length:n}, (_,i)=>({id:i,x:xy[2*i],y:xy[2*i+1],size,
-        color:colors ? hex(colors[i]) : nodeColor}));
-      const edges = Array.from({length:links.length/2}, (_,i)=>({source:links[2*i],target:links[2*i+1],color:edgeColor}));
-      return render(rootId, {nodes,edges,config:{background}}, true);
-    }
     const sx=xmax-xmin<1e-9 ? 2 : xmax-xmin, sy=ymax-ymin<1e-9 ? 2 : ymax-ymin;
     const cx=(xmin+xmax)/2, cy=(ymin+ymax)/2, fit=Math.min((width-72)/sx,(height-72)/sy);
-    const canvas=document.createElement("canvas");
-    canvas.width=width; canvas.height=height;
-    canvas.style.cssText="width:100%;height:100%;touch-action:none;display:block";
-    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-    if (!ctx) return null;
+    const style={cx,cy,sx,sy,fit,background,edgeColor,nodeColor,radius:clamp(size*2.4,2,14),live:!!options.simulation};
+    function surface(){
+      const c=document.createElement("canvas");
+      c.width=width;c.height=height;
+      c.style.cssText="width:100%;height:100%;touch-action:none;display:block";
+      return c;
+    }
+    let canvas=surface(),engine,gpu=false;
+    if(!colors && Math.min(width,height)>72 && typeof Path2D!=="undefined" && !options.software){
+      if(!style.live && n+links.length/2<12000){
+        engine=batchCanvas(canvas,xy,links,style);
+      }else if(typeof WebGL2RenderingContext!=="undefined"){
+        try{engine=graphGL(canvas,xy,links,style)}catch(_){engine=null}
+        gpu=!!engine;
+      }
+      if(!engine)canvas=surface();
+    }
+    if(!engine){
+      const module = kernel();
+      if (!module || width*height>4000000 || Math.max(width,height)>4096 || Math.min(width,height)<=72) {
+        const hex = c => "#" + (c&0xffffff).toString(16).padStart(6,"0");
+        const nodes = Array.from({length:n}, (_,i)=>({id:i,x:xy[2*i],y:xy[2*i+1],size,
+          color:colors ? hex(colors[i]) : nodeColor}));
+        const edges = Array.from({length:links.length/2}, (_,i)=>({source:links[2*i],target:links[2*i+1],color:edgeColor}));
+        return render(rootId, {nodes,edges,config:{background}}, true);
+      }
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      if(!ctx)return null;
+      engine=wasmCanvas(ctx,module,xy,links,style,colors,size);
+    }
     stage.innerHTML="";
     stage.appendChild(canvas);
-
-    const rgba = c => (0xff000000 | (c&255)<<16 | (c&65280) | (c>>>16)&255) >>> 0;
-    const bg=rgba(rgb(background)), fg=rgba(rgb(edgeColor)), ink=rgba(rgb(nodeColor));
-    const {memory, paint, atlas, __heap_base} = new WebAssembly.Instance(module).exports;
-    const radius = clamp(size * 2.4, 2, 14), tile = 2 * (Math.ceil(radius) + 1);
-    const points=__heap_base.value, indices=points+xy.byteLength, colorStart=indices+links.byteLength;
-    const tiles=colorStart+(colors ? colors.byteLength : 0), mask=tiles+tile*tile*256;
-    const margin=128, area=(width+2*margin)*(height+2*margin);
-    const out=mask+area+(4-area%4)%4;
-    const needed=out+4*area;
-    if (needed>0x7fffffff) throw new RangeError("Scene exceeds 2 GiB");
-    if (needed>memory.buffer.byteLength) memory.grow(Math.ceil((needed-memory.buffer.byteLength)/65536));
-    const buffer=memory.buffer;
-    const projected=new Float32Array(buffer,points,xy.length);
-    new Uint32Array(buffer,indices,links.length).set(links);
-    if(colors){
-      const target=new Uint32Array(buffer,colorStart,n);
-      for(let i=0;i<n;i++)target[i]=rgba(colors[i]);
-    }
-    atlas(tiles,tile,radius);
-    let zoom=1, panX=0, panY=0, originX=0, originY=0, left, top, image, drag, motion;
+    let zoom=1,panX=0,panY=0,originX,originY,fullFrame,cached,drag,motion;
     if(options.simulation){
       if(!window.LargeGraphsForce)throw new Error("Load force-viewer.js before enabling simulation");
       const start=new Float32Array(xy.length);
@@ -298,55 +542,29 @@
       }
       motion=window.LargeGraphsForce.attach(canvas,start,links,()=>[zoom,panX,panY],draw,options.simulation);
     }
-    function present() {
-      ctx.fillStyle=background;
-      ctx.fillRect(0,0,width,height);
-      if(image)ctx.putImageData(image,left+panX-originX,top+panY-originY);
+    function paint(upload){
+      originX=panX;originY=panY;cached=false;
+      const pad=style.radius+1;
+      fullFrame=engine.padded || (Math.abs(panX)+sx*fit*zoom/2+pad<=width/2 &&
+                                  Math.abs(panY)+sy*fit*zoom/2+pad<=height/2);
+      engine.paint(zoom,panX,panY,motion,upload);
     }
-    function draw() {
-      originX=panX; originY=panY;
-      const scale=fit*zoom, x0=width/2+panX, y0=height/2+panY;
-      let x1=x0-sx*scale/2, x2=x0+sx*scale/2, y1=y0-sy*scale/2, y2=y0+sy*scale/2;
-      if(motion){
-        x1=y1=Infinity;x2=y2=-Infinity;
-        const p=motion.positions;
-        for(let i=0;i<p.length;i+=2){
-          const x=(p[i]-width/2)*zoom+x0, y=(p[i+1]-height/2)*zoom+y0;
-          x1=Math.min(x,x1);x2=Math.max(x,x2);
-          y1=Math.min(y,y1);y2=Math.max(y,y2);
-          projected[i]=x;projected[i+1]=y;
-        }
-      }
-      left=Math.max(-margin,Math.floor(x1-8));
-      top=Math.max(-margin,Math.floor(y1-8));
-      const w=Math.min(width+margin,Math.ceil(x2+8))-left;
-      const h=Math.min(height+margin,Math.ceil(y2+8))-top;
-      if (w<=0 || h<=0) {image=null;present();return;}
-      if(motion){
-        for(let i=0;i<projected.length;i+=2){
-          projected[i]-=left;
-          projected[i+1]-=top;
-        }
-      }else for(let i=0;i<xy.length;i+=2){
-        projected[i]=(xy[i]-cx)*scale+x0-left;
-        projected[i+1]=(cy-xy[i+1])*scale+y0-top;
-      }
-      paint(points,n,indices,links.length/2,mask,out,w,h,bg,fg,ink,colors?colorStart:0,tiles,tile);
-      const pixels=new Uint8ClampedArray(buffer,out,4*w*h);
-      if(typeof ImageData!=="undefined") image=new ImageData(pixels,w,h);
-      else {
-        if(!image || image.width!==w || image.height!==h)image=ctx.createImageData(w,h);
-        image.data.set(pixels);
-      }
-      present();
-    }
+    function draw(){paint(true)}
     function setCamera(k,x,y){
       if(![k,x,y].every(Number.isFinite))throw new RangeError("Invalid camera");
-      const prev=zoom;
+      const prev=zoom,dx=x-originX,dy=y-originY;
       zoom=clamp(k,.25,8);panX=x;panY=y;
-      if(prev===zoom && Number.isInteger(x-originX) && Number.isInteger(y-originY) &&
-         Math.abs(x-originX)<=margin && Math.abs(y-originY)<=margin)present();
-      else draw();
+      // A whole, uncut frame can be translated exactly by integer pixels.
+      if(!motion && prev===zoom && fullFrame && Number.isInteger(dx) && Number.isInteger(dy) &&
+         engine.shift(dx,dy,!cached)){cached=true;return}
+      paint(false);
+    }
+    if(gpu){
+      canvas.addEventListener("webglcontextlost",e=>e.preventDefault());
+      canvas.addEventListener("webglcontextrestored",()=>{
+        const restored=graphGL(canvas,xy,links,style);
+        if(restored){engine=restored;draw()}
+      });
     }
     canvas.addEventListener("wheel",e=>{
       e.preventDefault();

@@ -38,13 +38,13 @@ function _sfdp_sweep!(xs, ys, nextx, nexty, energies, g, step, charge, K)
     end
 end
 
-function _parallel_sfdp(nodes, g, solver, extent, use_grid)
+function _parallel_sfdp(g, solver, extent, use_grid)
     initial = first(NetworkLayout.LayoutIterator(solver, g))
     xs, ys = first.(initial), last.(initial)
     nextx, nexty, energies = similar(xs), similar(ys), similar(xs)
     step, previous, progress = 1.0, Inf, 0
     charge = solver.C * solver.K^2
-    grid = use_grid ? _sfdp_grid(length(nodes)) : nothing
+    grid = use_grid ? _sfdp_grid(nv(g)) : nothing
     for _ in 2:solver.iterations
         if isnothing(grid)
             _sfdp_sweep!(xs, ys, nextx, nexty, energies, g, step, charge, solver.K)
@@ -67,8 +67,7 @@ function _parallel_sfdp(nodes, g, solver, extent, use_grid)
         end
         previous = energy
     end
-    xs, ys = _rescale_positions(xs, ys; extent)
-    [_with_position(node, xs[i], ys[i]) for (i, node) in pairs(nodes)]
+    _rescale_positions(xs, ys; extent)
 end
 
 # A counting sort makes every run of adjacent cells a contiguous SIMD range.
@@ -165,4 +164,20 @@ function _grid_sweep!(grid, xs, ys, nextx, nexty, energies, g, step, charge, K)
             _sfdp_move!(xs, ys, nextx, nexty, energies, g, order[k], step, charge, K, rx, ry)
         end
     end
+end
+
+"""
+    sfdp_positions(g::SimpleGraph; iterations=100, seed=nothing, extent=1.0,
+                   tol=0.01, sfdp_method=:auto, C=0.2, K=1.0)
+
+Compute coordinate pairs in vertex order directly from an undirected
+Graphs.jl simple graph. Uses the same SFDP solver and scaling as
+`layout_graph(g; layout=:force_directed, algorithm=:sfdp)` while reusing
+the input adjacency lists. Pass the result to `packed_graph(g, positions)`.
+"""
+function sfdp_positions(g::SimpleGraph; kwargs...)
+    nv(g) == 0 && return Tuple{Float64,Float64}[]
+    nv(g) == 1 && return [(0.0, 0.0)]
+    xs, ys = _sfdp_coordinates(g; kwargs...)
+    collect(zip(xs, ys))
 end

@@ -14,7 +14,7 @@ def add(track,sizes,systems):
 if key=='live':add('live',[1000,2708,4039,10000],['LargeGraphs','D3'])
 if key=='smoke':add('fixed',[1000],web)
 if key=='fixed':add('fixed',[1000,2708,4039,10000,25000,100000],web)
-if key=='pipeline':add('pipeline',[1000,2708,4039,10000],web)
+if key in ('pipeline','direct'):add(key,[1000,2708,4039,10000],web)
 if key=='host':add('host',[1000,2708,4039,10000],host)
 if key=='widget':add('host',[1000],host)
 if key=='pilot':add('fixed',[1000,4039,10000,100000],web)

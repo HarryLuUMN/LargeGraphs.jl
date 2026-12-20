@@ -699,3 +699,19 @@ end
     @test_throws ArgumentError packed_graph(g,[(NaN,0),pos[2],pos[3]])
     @test isempty(packed_graph(SimpleGraph(1),[(0,0)]).links)
 end
+
+@testset "Direct SFDP coordinates" begin
+    @test isempty(sfdp_positions(SimpleGraph(0)))
+    @test sfdp_positions(SimpleGraph(1)) == [(0.0, 0.0)]
+    for (n, method) in ((17, :auto), (170, :direct), (1501, :auto), (170, :grid))
+        g = path_graph(n)
+        before = copy(g)
+        options = (; iterations=6, seed=156, extent=3.0, sfdp_method=method)
+        points = sfdp_positions(g; options...)
+        ref = layout_graph(g; layout=:force_directed, algorithm=:sfdp, options...)
+        @test points == [(p.x,p.y) for p in ref.nodes]
+        @test g == before
+        @test packed_graph(g, points).xy == Float32[x for p in points for x in p]
+    end
+    @test_throws ArgumentError sfdp_positions(path_graph(5); sfdp_method=:bad)
+end
