@@ -213,3 +213,11 @@ the result. The QA run checks that it executed the expected verifier, and
 rejects ordinary timing rows. Restart the server and reload the controller
 when upgrading from the original study harness. Earlier trial rows predate
 this instrumentation. Their manifests identify the deployed files.
+
+To check earlier snapshots against a pinned deployment, start a fresh
+controller with the same adapters and fixtures. Run
+`python3 "$B/replay.py" /path/to/results` in its scratch directory.
+The script verifies each archived manifest and re-renders both viewers.
+It compares the PNG digests with the archived first frames for all six
+fixed graphs and the million-vertex graph. The replay is untimed for
+ranking purposes. GPU and browser differences can change image bytes.
