@@ -1,0 +1,53 @@
+name: Cross-language fixed-layout rendering
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/cross.yml', 'benchmarks/cross/*.js', 'benchmarks/cross/*.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      JULIA_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 1
+      METHODS: Previous,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork
+      GRAPHS: '1000 10000'
+      ROUNDS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.7'
+      - uses: julia-actions/cache@v2
+      - name: Install pinned adapters
+        run: |
+          mkdir frames
+          git show 5c740ef0e8acb9396942b9927aca48ae2f8548eb:assets/offline-viewer.js > frames/before.js
+          npm view sigma version
+          npm view @cosmos.gl/graph version
+          npm install --no-save --legacy-peer-deps playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
+          npx playwright install chromium --only-shell
+          { lscpu | grep -E 'Model name|^CPU\(s\)'; julia --version; node -v; npm ls --depth=0; } | tee frames/versions.txt
+      - name: Shared coordinate arrays
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+          julia --project=. benchmarks/cross/fixtures.jl frames $GRAPHS
+          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
+      - name: Compare browser renderers
+        run: node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross
+          path: |
+            frames/*.txt
+            frames/*.sha256
+            frames/*.jsonl
+            frames/*.png
+            Manifest.toml
