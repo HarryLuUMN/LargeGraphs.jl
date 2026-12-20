@@ -13,10 +13,10 @@ jobs:
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
-      METHODS: LargeGraphs,D3
-      GRAPHS: '1000 2500 10000'
+      METHODS: D3,default,opaque,read,whole,wholeRead,border,transparent
+      GRAPHS: '1000'
       NUMBA_NUM_THREADS: 4
-      ROUNDS: '7'
+      ROUNDS: '4'
     steps:
       - uses: actions/checkout@v4
         with:
