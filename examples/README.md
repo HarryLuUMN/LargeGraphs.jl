@@ -140,6 +140,11 @@ styles and storage formats, separate from the repeated frame benchmarks.
 [MillionGraphs.ipynb](million/MillionGraphs.ipynb) embeds the synthetic demo
 and reconstructs its graph in Julia. Start with the first two code cells in
 IJulia 1.12. The remaining cells create a separate package environment and
-open the standard LargeGraphs viewer, native GLMakie and browser WGLMakie.
-Select 10,000, 100,000 or 1,000,000 vertices. Outputs are stored under
-`million-output/` in the kernel's working directory.
+display each result inline. LargeGraphs retains its viewer controls.
+GLMakie renders offscreen and WGLMakie uses a standalone WebGL canvas.
+Pan or zoom these two previews and double-click to reset the viewport.
+GL timings include pixel readback. Web timings separate Julia export
+from first-frame readback and exclude notebook transport. Run in order
+in a trusted notebook with scripts and WebGL enabled.
+Select 10,000, 100,000 or 1,000,000 vertices. Large inline outputs may
+exceed frontend limits. Files remain under `million-output/`.
