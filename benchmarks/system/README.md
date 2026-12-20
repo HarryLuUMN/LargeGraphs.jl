@@ -252,3 +252,19 @@ After verifying the shortlist, run `python3 "$B/leader_report.py" results`
 to generate the per-system timing table and threshold wins for each graph.
 The first-frame family includes all seven graphs. The other metrics cover
 the six graphs that have camera updates.
+
+## Small-graph zoom correction
+
+The archived renderer and the current build differ in the small Canvas
+path at magnification of 2× or more. Run the balanced schedule for both
+affected graphs with the current build and all ten adapters, then time
+three higher zoom levels on each version in isolation. The first zoom
+includes setup. The other two reuse the kernel. These results are separate
+from the frozen study. The normal camera sequence only reaches 1.16×.
+
+```sh
+python3 "$B/balanced.py" /path/to/results/final/final-fixed corrected-fixed 1000 2708
+python3 "$B/chain.py" corrected-fixed
+python3 "$B/freeze.py" corrected corrected-fixed
+python3 "$B/detail.py" /path/to/results/final/lg.js results/corrected/lg.js
+```
