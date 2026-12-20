@@ -574,3 +574,24 @@ using Graphs
     @test occursin("window.LargeGraphsWebGPU.render", exported_explicit_webgpu)
     @test !occursin("cdn.jsdelivr.net/npm/pixi.js", exported_explicit_webgpu)
 end
+
+@testset "SFDP synchronous force updates" begin
+    g = path_graph(150)
+    function place(method; iterations=8)
+        layout_graph(g; layout=:force_directed, algorithm=:sfdp,
+            sfdp_method=method, seed=27, iterations, extent=2.0).nodes
+    end
+    xy(nodes) = [(p.x, p.y) for p in nodes]
+    @test xy(place(:direct; iterations=1)) == xy(place(:networklayout; iterations=1))
+    @test xy(place(:auto)) == xy(place(:direct))
+    @test all(p -> max(abs(p.x), abs(p.y)) <= 2.0, place(:direct))
+    @test_throws ArgumentError place(:unknown)
+
+    xs, ys = [0., 3., 0.], [0., 0., 4.]
+    dx, dy, energy = similar(xs), similar(ys), similar(xs)
+    LargeGraphs._sfdp_sweep!(xs, ys, dx, dy, energy, path_graph(3), 0.5, 0.2, 1.0)
+    @test energy[1] ≈ 9^2 + 0.05^2
+    @test dx[1] ≈ 4.5 / sqrt(energy[1])
+    @test dy[1] ≈ -0.025 / sqrt(energy[1])
+    @test xs == [0., 3., 0.] && ys == [0., 0., 4.]
+end
