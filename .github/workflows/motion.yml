@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir live
           echo '{"private":true,"name":"force-study"}' > package.json
-          npm install --save-exact playwright@1.66.1 d3@7.9.0
+          npm install --save-exact playwright@1.66.1 d3@7.9.0 esbuild@0.27.7
           npx playwright install chromium --only-shell
           fetch() { curl -fsSL --retry 2 "$1" -o "live/$2"; }
           fetch https://raw.githubusercontent.com/haozhu233/lightgraph/89e0c1cf4081ac4d45b11e8e0003302607763b9c/lightgraph.js lightgraph.js
@@ -30,14 +30,15 @@ jobs:
           fetch "$base/forceNetwork.js" network.js
           fetch "$base/lib/d3-4.9.1/d3.min.js" d3v4.js
           cp node_modules/d3/dist/d3.min.js live/d3.js
-          if npm install --save-exact moonforce@0.1.0; then
-            cp node_modules/moonforce/dist/* live/
-          else
-            url=https://quietlychan.github.io/moonforce/packages/moonforce/dist
-            fetch "$url/index.js" index.js
-            fetch "$url/moonforce.wasm" moonforce.wasm
-          fi
-          { lscpu | grep -E 'Model name|^CPU\(s\)'; node -v; npm ls --depth=0; sha256sum live/*; } | tee live/environment.txt
+          git clone -q https://github.com/QuietlyChan/moonforce.git moonforce
+          git -C moonforce checkout -q 7e431817188dd2a58819d5096c67ec2fb2fc64aa
+          curl -fsSL --retry 3 https://cli.moonbitlang.com/install/unix.sh -o install-moon.sh
+          bash install-moon.sh
+          export PATH="$HOME/.moon/bin:$PATH"
+          (cd moonforce && moon build --target wasm-gc --release)
+          cp moonforce/_build/wasm-gc/release/build/src/ffi/ffi.wasm live/moonforce.wasm
+          npx esbuild moonforce/packages/moonforce/src/index.ts --bundle --external:node:* --format=esm --outfile=live/index.js
+          { lscpu | grep -E 'Model name|^CPU\(s\)'; node -v; moon version; npm ls --depth=0; sha256sum live/*; } | tee live/environment.txt
       - name: Timed force and frame trials
         run: node benchmarks/motion/run.cjs
       - name: Log data
