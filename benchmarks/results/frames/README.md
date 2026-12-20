@@ -63,3 +63,41 @@ for n in 2708 4039; do
 done > "$out/skia.jsonl"
 python3 benchmarks/scripts/frame_report.py "$out"
 ```
+
+## Linux rendering comparison
+
+![Rendering by backend on Linux](cloud.png)
+
+[Stage medians](cloud.csv) · [Per-run data and capacity check](cloud_samples.json) · [Rendering jobs](https://github.com/HarryLuUMN/LargeGraphs.jl/actions/runs/50563004782) · [Complete WGLMakie rerun](https://github.com/HarryLuUMN/LargeGraphs.jl/actions/runs/50564310998) · [Capacity job](https://github.com/HarryLuUMN/LargeGraphs.jl/actions/runs/50563283557)
+
+All times below are milliseconds after layout. Runners use four Julia threads
+and software graphics on Ubuntu. They are separate virtual machines. The
+Cairo series shown uses the same job as LargeGraphs to control for machine
+variation. A second independent Cairo job is included in the CSV. The
+independent job measured 3,531 ms at 100k, effectively tied with LargeGraphs.
+Hardware GPU performance cannot be inferred from these data.
+
+| Nodes | GLMakie | CairoMakie paired | LargeGraphs | WGLMakie to first WebGL draw |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 117.5 | 60.7 | 51.8 | 441.8 |
+| 2,500 | 140.6 | 127.2 | 95.8 | 497.0 |
+| 5,000 | 183.6 | 240.8 | 183.0 | 549.0 |
+| 10,000 | 286.1 | 449.8 | 352.7 | 720.5 |
+| 25,000 | 576.5 | 1,114.8 | 852.6 | 1,143.4 |
+| 50,000 | 1,052.5 | 2,170.4 | 1,763.0 | 1,710.7 |
+| 100,000 | 1,972.5 | 4,307.0 | 3,542.3 | 3,187.9 |
+
+- GraphMakie 0.5.14 with GLMakie 0.11.11 or CairoMakie 0.13.10 times figure construction through a complete color buffer. LargeGraphs includes HTML generation and the Node/Skia draw described above. The jobs use the same generator, seed and layout parameters. The paired Cairo run uses the exported quantized coordinates while independent Makie jobs use Float32 positions before HTML quantization.
+- WGLMakie 0.11.10 with Bonito 4.2.0 measures static export plus navigation in a fresh Chromium page through completion of the first WebGL2 draw on the large canvas. This can precede drawing the remaining layers. It includes localhost page loading and excludes opening the browser. The first attempt timed out waiting for an animation frame at 50k. Only the complete rerun is used, capturing the timestamp via a console event immediately after WebGL finish. All 28 exports and 28 draw timings were verified.
+- The stage boundaries differ across runtimes. Use these numbers to estimate the cost of these specific workflows. They do not measure steady-state throughput or establish a universal ranking.
+
+### Capacity
+
+One additional Linux run of LargeGraphs with 1,000,000 nodes and 2,999,994
+edges took 115.53 s for layout, 4.55 s for assembly and export, and 36.39 s
+for Skia. Total staged time was 156.48 s. HTML occupied 288,902,269 bytes.
+Julia peak RSS was 3.16 GiB and Node peak RSS was 2.82 GiB in separate
+processes. This is a capacity check with a 10k warmup, outside the median
+comparison. A 10-million-node run was excluded because the current Node
+loader reads one JSON string. Even the UUID keys alone for nearly 30 million
+edges exceed the measured Node 22 string limit of 536,870,888 characters.
