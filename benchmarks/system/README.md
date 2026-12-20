@@ -268,3 +268,16 @@ python3 "$B/chain.py" corrected-fixed
 python3 "$B/freeze.py" corrected corrected-fixed
 python3 "$B/detail.py" /path/to/results/final/lg.js results/corrected/lg.js
 ```
+
+## Verify the published study
+
+Run the following from the checkout root with Python 3.10 or later. This
+reads the eight sealed snapshots and camera checks using the standard
+library. It checks hashes, job order, input consistency, browser identity
+and recorded script digests where available. It generates the machine-readable
+inventory used to monitor the branch.
+
+```sh
+python3 benchmarks/system/verify_study.py benchmarks/results/system > /tmp/lg-study.json
+diff -u benchmarks/results/system/inventory.json /tmp/lg-study.json
+```
