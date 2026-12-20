@@ -98,6 +98,27 @@ neighbors of the selected node in the browser.
 
 ## Offline packed views and node dragging
 
+For an undirected `SimpleGraph`, [`sfdp_positions`](@ref) computes coordinates
+in vertex order by reusing the graph's adjacency lists. Use this path when the
+output only needs positions and edges. The general layout API remains useful
+when you also need node metadata.
+
+```julia
+using Graphs, LargeGraphs
+g = barabasi_albert(25_000, 3; seed=55)
+xy = sfdp_positions(g; iterations=80, seed=156)
+packed_graph(g, xy)
+```
+
+With uniform colors the packed viewer batches small, fixed graphs in Canvas 2D.
+Larger graphs and simulations use WebGL 2 when hardware acceleration is available.
+The renderer uploads the endpoints once and interpolates the opacity of each
+line across two pixels. It can reuse a complete frame for whole-pixel pans.
+Clipped views and fractional translations trigger a fresh draw. Vertex-specific
+colors and systems without a suitable WebGL context retain the offline CPU
+renderer. The accelerated paths are experimental. Browser rasterizers differ
+slightly at stroke boundaries.
+
 For a large graph with known positions, [`packed_graph`](@ref) returns
 a self-contained HTML view. Use the result as the last expression in a cell.
 
@@ -126,6 +147,7 @@ Outside these limits the viewer falls back to static pan and zoom.
 For a workflow-oriented overview of the repository examples, see `examples/README.md` in the project root.
 
 
+- `examples/DirectSFDP.ipynb` compares both layout APIs and renders a 25,000-vertex graph.
 - `examples/PackedGraphs.ipynb` shows fixed and live offline views.
 - `examples/demo_staged_pipeline.ipynb` shows the recommended staged workflow.
 - `examples/demo_notebook.ipynb` shows notebook rendering workflows and large-graph viewing.

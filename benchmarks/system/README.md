@@ -56,10 +56,13 @@ method and size), then reopen the benchmark. Never classify an already
 running sample as a crash solely because it is taking a long time.
 
 A new queue replaces any pending jobs. A browser reload resumes from the first
-unrecorded row. Track names are fixed, pipeline, host, live and capacity. To
+unrecorded row. Track names are fixed, pipeline, direct, host, live and capacity. To
 run a candidate, redeploy the viewer via build.cjs and append LargeGraphs
 after the round count, e.g. `python3 "$B/jobs.py" r1 fixed 7 LargeGraphs`.
-Repeat the full schedule using a fresh name for the last run. Restart the
+Repeat the full schedule with fresh names for the last run. Include
+`final-direct:direct:5` after the other batches and add `final-direct` to the
+frozen set. The direct track is an additional follow-up. The original
+pipeline remains in both phases. Restart the
 Julia worker via a server restart if changing Julia code. Use
 `python3 "$B/summary.py" results base final` and
 `python3 "$B/validate_images.py" base-fixed final-fixed`. The former checks the
@@ -81,6 +84,10 @@ manifest before reading each run. All PNGs remain in the original run folders.
   with an 80-iteration limit, coordinates returned over HTTP, and the first
   readback. An additional pan checks the camera. This isolates the cost of
   swapping viewers in a common Julia application. It cannot rank native layouts.
+- **Direct** repeats pipeline with `sfdp_positions` for every viewer. This
+  new entry point reuses adjacency lists. Run `julia --project="$B"
+  "$B/check_layout.jl" public/inputs` to check both coordinate APIs and
+  the original fixture bytes separately from timing.
 - **Host** starts before a request to a warm Python or Julia process. It
   includes reading the arrays, API calls, creating HTML or an inline PNG,
   HTTP delivery, loading in a new iframe and the first visually nonempty
