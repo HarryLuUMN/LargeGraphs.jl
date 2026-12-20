@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LargeGraphs.jl · 百万节点</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#060c18;color:#e9f6ff;font:14px system-ui,sans-serif}canvas{position:absolute;top:0;left:0;cursor:grab;touch-action:none;transform-origin:0 0}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 3%;pointer-events:none;gap:12px}header{top:0;background:linear-gradient(#060c18,transparent)}footer{bottom:0;background:linear-gradient(transparent,#060c18)}
+strong{font-size:21px;letter-spacing:-.5px}i{color:#5ff2d6;font-style:normal}small{display:block;letter-spacing:1px;color:#a6b8cb;margin-top:6px}b{font:600 18px ui-monospace,monospace}section,nav{display:flex;gap:24px}nav{gap:6px;pointer-events:auto;align-items:center}button,output{border:1px solid #335067;background:#0b192bf5;color:inherit;padding:10px 14px;border-radius:9px;font:inherit}button{cursor:pointer}button:hover{border-color:#5ff2d6}output{border:none;color:#6bf4d9;font-family:monospace}#wait{position:fixed;top:48%;width:100%;text-align:center;color:#77e5d0} @media(max-width:720px){header,footer{flex-direction:column;align-items:flex-start}section{gap:14px}b{font-size:15px}button{padding:9px 12px}}
+</style>
+<canvas></canvas><div id="wait">正在绘制 1,000,000 个节点…</div>
+<header><div><strong>LargeGraphs<i>.jl</i></strong><small>百万节点 · 合成社群网络</small></div>
+<section><div><b>1,000,000</b><small>节点</small></div><div><b>3,000,000</b><small>边</small></div><div><b>1,000</b><small>社群</small></div></section></header>
+<footer><div id="note">滚轮缩放 · 拖动平移 · 双击深入社群<small>20 个颜色分区 · 社群内部采用 SFDP 布局</small></div>
+<nav><button id="home">全图</button><button id="focusBtn">深入社群</button><button id="minus">−</button><output>1×</output><button id="plus">+</button></nav></footer>
+<script>
+"use strict";
+const source=__DATA__;
+__STROKE__
+const groups=[
+[190,330,109,"4ab7ff"],[365,175,93,"739afa"],[452,397,144,"32e6bd"],[277,602,102,"3dd1ed"],
+[510,680,92,"8cabff"],[655,513,81,"5795ff"],[649,207,116,"b392ff"],[837,339,124,"ff9986"],
+[874,646,147,"f6c66c"],[1094,502,107,"ff806b"],[1094,194,99,"fcba61"],[1290,305,127,"58e4c9"],
+[1417,512,98,"4ab8ff"],[1206,686,116,"8396ff"],[1358,737,52,"bf94ff"],[576,365,49,"63dafa"],
+[773,148,48,"e384dc"],[990,341,47,"65d4ee"],[723,730,50,"ff8da1"],[1292,490,61,"8ef1c9"]];
+let seed=16803;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const modules=[],colors=groups.map(g=>g[3].match(/../g).map(t=>parseInt(t,16)));
+for(let k=0;k<1000;k++){
+ const g=Math.floor(k/50),[cx,cy,R]=groups[g],a=rand()*6.283,r=k%50?Math.pow(rand(),.72)*R:0;
+ const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),s=R*(.085+.18*rand()),t=6.283*rand();
+ const X=new Float32Array(1000),Y=new Float32Array(1000);
+ for(let i=0;i<1000;i++){
+  const [u,v]=source.xy[i];
+  X[i]=x+s*(u*Math.cos(t)-v*Math.sin(t))/10000;
+  Y[i]=y+s*(u*Math.sin(t)+v*Math.cos(t))/10000;
+ }
+ modules.push({X,Y,x,y,g,s,links:[]});
+}
+for(let k=0;k<1000;k++){
+ const m=modules[k];
+ for(let j=0;j<6;j++){
+ const dest=j===5?(k+50*(1+Math.floor(rand()*9)))%1000:50*m.g+(k+j+1)%50;
+ m.links.push([modules[dest],Math.floor(rand()*1000),Math.floor(rand()*1000)]);
+ }
+}
+const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
+let zoom=1,x=800,y=450,unit,ratio,base,drag,timer,focusIndex=0;
+function paint(){
+ const w=canvas.width,h=canvas.height,z=unit*zoom,ox=w/2-x*z,oy=h/2-y*z;
+ const frame=ctx.createImageData(w,h),p=frame.data,mask=new Uint8Array(w*h);
+ const X=new Float64Array(1000),Y=new Float64Array(1000);
+ let visible=0;
+ for(let i=0;i<p.length;i+=4){p[i]=6;p[i+1]=12;p[i+2]=24;p[i+3]=255}
+ for(const m of modules)for(const [b,i,j] of m.links){
+   stroke(mask,w,h,m.X[i]*z+ox,m.Y[i]*z+oy,b.X[j]*z+ox,b.Y[j]*z+oy);
+ }
+ for(let i=0;i<mask.length;i++){
+   const a=mask[i]/255;p[i*4]+=a*29;p[i*4+1]+=a*47;p[i*4+2]+=a*66;
+ }
+ mask.fill(0);
+ for(const m of modules){
+  const cx=m.x*z+ox,cy=m.y*z+oy,r=m.s*z*1.5+4;
+  if(cx+r<0||cy+r<0||cx-r>w||cy-r>h)continue;
+  const col=colors[m.g];
+  for(let i=0;i<1000;i++){X[i]=m.X[i]*z+ox;Y[i]=m.Y[i]*z+oy}
+  const left=Math.max(0,Math.floor(cx-r)),right=Math.min(w,Math.ceil(cx+r)),
+        top=Math.max(0,Math.floor(cy-r)),bottom=Math.min(h,Math.ceil(cy+r));
+  for(const [i,j] of source.e)stroke(mask,w,h,X[i],Y[i],X[j],Y[j]);
+  for(let v=top;v<bottom;v++)for(let u=left;u<right;u++){
+    const idx=v*w+u,a=mask[idx]/255*(zoom>10?.30:.17);
+    if(!a)continue;
+    for(let c=0;c<3;c++)p[4*idx+c]+=a*col[c];
+    mask[idx]=0;
+  }
+  const size=zoom>=55?2:zoom>=12?1:0;
+  for(let i=0;i<1000;i++){
+    const u=Math.floor(X[i]),v=Math.floor(Y[i]);
+    if(u<0||v<0||u>=w||v>=h)continue;
+    visible++;
+    for(let dy=-size;dy<=size;dy++)for(let dx=-size;dx<=size;dx++){
+      if(dx*dx+dy*dy>size*size+0.1||u+dx<0||u+dx>=w||v+dy<0||v+dy>=h)continue;
+      const idx=((v+dy)*w+u+dx)*4;
+      for(let c=0;c<3;c++)p[idx+c]+=col[c]*(zoom>=6?.94:.38)*(1-p[idx+c]/(col[c]+42));
+    }
+  }
+ }
+ ctx.putImageData(frame,0,0);
+ canvas.style.transform="none";base={x,y,zoom};
+ document.querySelector("#wait").hidden=true;
+ document.querySelector("output").textContent=zoom.toFixed(zoom<10?1:0)+"×";
+ document.querySelector("#note").innerHTML="视野内 "+visible.toLocaleString("en-US")+" 个节点<small>滚轮缩放 · 拖动平移 · 双击放大</small>";
+ return visible;
+}
+function resize(){
+ ratio=Math.min(2,devicePixelRatio,Math.sqrt(4000000/(innerWidth*innerHeight)));
+ canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio);
+ canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";
+ unit=Math.min(canvas.width/1600,canvas.height/920);
+ paint();
+}
+function preview(){
+ const a=zoom/base.zoom,b=unit*zoom/ratio;
+ canvas.style.transform="translate("+((1-a)*innerWidth/2+(base.x-x)*b)+"px,"+((1-a)*innerHeight/2+(base.y-y)*b)+"px) scale("+a+")";
+ clearTimeout(timer);timer=setTimeout(paint,95);
+}
+function scale(f,u=innerWidth/2,v=innerHeight/2){
+ const next=Math.max(1,Math.min(512,zoom*f)),d=ratio/unit*(1/zoom-1/next);
+ x+=(u-innerWidth/2)*d;y+=(v-innerHeight/2)*d;zoom=next;
+ if(zoom===1){x=800;y=450}
+ preview();
+}
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-Math.max(-200,Math.min(200,e.deltaY))*.004),e.clientX,e.clientY)};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]};
+canvas.onpointermove=e=>{if(drag){x=drag[2]-(e.clientX-drag[0])*ratio/unit/zoom;y=drag[3]-(e.clientY-drag[1])*ratio/unit/zoom;preview()}};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+canvas.ondblclick=e=>scale(3,e.clientX,e.clientY);
+document.querySelector("#home").onclick=()=>{x=800;y=450;zoom=1;paint()};
+document.querySelector("#plus").onclick=()=>scale(2);
+document.querySelector("#minus").onclick=()=>scale(.5);
+document.querySelector("#focusBtn").onclick=()=>{const m=modules[[100,400,350,550,650,50][focusIndex++%6]];x=m.x;y=m.y;zoom=490/m.s;paint()};
+window.onresize=resize;requestAnimationFrame(resize);
+</script></html>

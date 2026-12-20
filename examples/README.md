@@ -109,3 +109,18 @@ Start with:
 ### I want a browseable showcase site
 Start with:
 - <https://github.com/HarryLuUMN/LargeGraphGallery>
+
+## One million vertices
+
+Open [million.html](million/million.html) locally in a browser. Drag to pan,
+use the wheel or double-click to zoom, and select 深入社群 to jump to a community.
+全图 restores the overview. The demo runs entirely offline.
+
+This synthetic graph repeats one 1,000-vertex SFDP layout in 1,000
+rotated, scaled communities across 20 colored regions. Each community has
+2,994 internal edges and six outgoing links, giving 3,000,000 edges.
+The custom viewer shares the offline line rasterizer, uses the repeated
+topology to keep the file small, and skips offscreen communities on zoom.
+The benchmark uses a different graph and the standard viewer.
+
+Rebuild from the repository root with `julia --project=. examples/million/build.jl`.
