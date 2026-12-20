@@ -133,3 +133,17 @@ independent equiprobable rounds, without multiplicity correction. Shared
 hardware and round order may induce dependence. Never use this as proof of global
 significance. A large, repeatable lead must hold in both the frozen and final
 comparisons. One-shot capacity results do not establish repeatability.
+
+## Reporting
+
+Run `venv/bin/python "$B/report.py" results` after the summary has been
+generated for both sealed phases. The scorecard compares each timing
+with its previous version, the fastest frozen external median and the
+fastest current external median. The exploratory session total adds all
+six camera timings to the first frame within the same trial. It does
+not include harness waits, validation or think time. The chart uses
+linear axes and the regular preferential attachment series only.
+
+To reproduce the tuning chart from this checkout, run
+`venv/bin/python "$B/pilot.py" "$B/../results/system"`. The tuning chart
+uses a separate set of LargeGraphs trials in isolation.

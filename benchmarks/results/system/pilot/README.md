@@ -7,6 +7,8 @@ supply independent statistical evidence.
 
 [All before and after timings](changes.csv) · [Experimental builds and raw trials](variants) · [Selected-viewer pixel checks](quality.csv)
 
+![Tuning results](performance.png)
+
 ## First frame with fixed coordinates
 
 The table shows median milliseconds. Each column is a separate graph. Cora
