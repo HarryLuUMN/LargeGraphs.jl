@@ -1,5 +1,8 @@
 # Rendering Benchmarks
 
+For the SFDP, HTML export and offline canvas performance comparison, see the
+[visualization report and reproduction commands](results/visualization.md).
+
 This subproject provides a runnable benchmark scaffold to compare rendering-focused graph visualization work between:
 
 - `LargeGraphs` (interactive Sigma.js HTML export)
@@ -71,3 +74,5 @@ The backends target different output media, so this first scaffold is a practica
 - Default benchmark runs use `warmup=2` and `samples=5`
 - The harness runs `GC.gc()` before each warmup and timed sample to reduce cross-run noise
 - The JSON output stores `total_ms` and `stages_ms` separately so you can isolate which phase dominates
+
+See the [matched frame and interaction study](results/frames/README.md) for the CPU and Linux rendering comparisons.

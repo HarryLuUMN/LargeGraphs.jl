@@ -8,6 +8,7 @@ module LargeGraphs
 
 using Graphs
 using JSON3
+import StructTypes
 using LinearAlgebra
 using NetworkLayout
 using Random
@@ -19,6 +20,7 @@ include("types.jl")
 include("interactions.jl")
 include("normalize.jl")
 include("layouts.jl")
+include("sfdp.jl")
 include("rendering.jl")
 include("api.jl")
 include("utils.jl")

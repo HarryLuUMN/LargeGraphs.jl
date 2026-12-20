@@ -1,5 +1,9 @@
+_normalize_nodes(nodes::Vector{NodeSpec}) = copy(nodes)
+_normalize_edges(edges::Vector{EdgeSpec}) = copy(edges)
+
 function _normalize_nodes(nodes)
     result = NodeSpec[]
+    nodes isa AbstractVector && sizehint!(result, length(nodes))
     for item in nodes
         push!(result, _node(item))
     end
@@ -8,6 +12,7 @@ end
 
 function _normalize_edges(edges)
     result = EdgeSpec[]
+    edges isa AbstractVector && sizehint!(result, length(edges))
     for item in edges
         push!(result, _edge(item))
     end
@@ -25,7 +30,7 @@ function _node(value::NamedTuple)
         size=get(value, :size, 1.0),
         label=get(value, :label, nothing),
         color=get(value, :color, nothing),
-        attributes=get(value, :attributes, Dict{String, Any}()),
+        attributes=get(value, :attributes, (;)),
     )
 end
 
@@ -37,7 +42,7 @@ function _edge(value::NamedTuple)
         size=get(value, :size, 1.0),
         label=get(value, :label, nothing),
         color=get(value, :color, nothing),
-        attributes=get(value, :attributes, Dict{String, Any}()),
+        attributes=get(value, :attributes, (;)),
     )
 end
 
@@ -49,7 +54,7 @@ function _node(value::AbstractDict)
         size=_coalesce_keys(value, "size", :size, 1.0),
         label=_coalesce_keys(value, "label", :label, nothing),
         color=_coalesce_keys(value, "color", :color, nothing),
-        attributes=_coalesce_keys(value, "attributes", :attributes, Dict{String, Any}()),
+        attributes=_coalesce_keys(value, "attributes", :attributes, (;)),
     )
 end
 
@@ -61,7 +66,7 @@ function _edge(value::AbstractDict)
         size=_coalesce_keys(value, "size", :size, 1.0),
         label=_coalesce_keys(value, "label", :label, nothing),
         color=_coalesce_keys(value, "color", :color, nothing),
-        attributes=_coalesce_keys(value, "attributes", :attributes, Dict{String, Any}()),
+        attributes=_coalesce_keys(value, "attributes", :attributes, (;)),
     )
 end
 

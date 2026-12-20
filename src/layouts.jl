@@ -896,6 +896,7 @@ function _network_sfdp_layout(
     seed=nothing,
     extent=1.0,
     tol=0.01,
+    sfdp_method=:auto,
     C=0.2,
     K=1.0,
 )
@@ -903,12 +904,18 @@ function _network_sfdp_layout(
     count == 0 && return NodeSpec[]
     count == 1 && return [_with_position(only(nodes), 0.0, 0.0)]
     graph = _layout_graph_for_networklayout(nodes, edges)
-    points = NetworkLayout.SFDP(
+    solver = NetworkLayout.SFDP(
         iterations=max(1, Int(iterations)),
         seed=seed,
         tol=Float64(tol),
         C=Float64(C),
         K=Float64(K),
-    )(graph)
-    _points_to_nodes(nodes, points; extent=extent)
+    )
+    sfdp_method in (:auto, :networklayout, :direct, :grid) ||
+        throw(ArgumentError("Unsupported SFDP method: $sfdp_method"))
+    if sfdp_method === :networklayout || (sfdp_method === :auto && count < 128)
+        return _points_to_nodes(nodes, solver(graph); extent)
+    end
+    use_grid = sfdp_method === :grid || (sfdp_method === :auto && count >= 1500)
+    _parallel_sfdp(nodes, graph, solver, extent, use_grid)
 end

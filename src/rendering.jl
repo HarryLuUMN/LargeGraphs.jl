@@ -27,39 +27,67 @@ function Base.show(io::IO, ::MIME"text/plain", value::SigmaGraph)
     print(io, "SigmaGraph($(length(value.nodes)) nodes, $(length(value.edges)) edges, runtime=$(value.runtime))")
 end
 
-function _graph_payload(value::SigmaGraph)
-    coordinate_step = _coordinate_quantization_step(value.nodes)
+struct _NodePayload
+    id::String
+    x::Float64
+    y::Float64
+    size::Union{Nothing, Float64}
+    label::Union{Nothing, String}
+    color::Union{Nothing, String}
+end
+
+struct _EdgePayload
+    key::String
+    source::String
+    target::String
+    size::Union{Nothing, Float64}
+    label::Union{Nothing, String}
+    color::Union{Nothing, String}
+end
+
+const _Record = Union{_NodePayload, _EdgePayload}
+StructTypes.StructType(::Type{<:_Record}) = StructTypes.Struct()
+StructTypes.omitempties(::Type{<:_Record}) = (:size, :label, :color)
+StructTypes.isempty(::Type{<:_Record}, value::String) = false
+
+_payload_size(size) = size == 1.0 ? nothing : _trim_float(size)
+
+function _node_payload(node, step)
+    _NodePayload(node.id, _trim_float(_quantize_coordinate(node.x, step)),
+        _trim_float(_quantize_coordinate(node.y, step)), _payload_size(node.size),
+        node.label, node.color)
+end
+
+function _edge_payload(edge)
+    _EdgePayload(edge.id, edge.source, edge.target, _payload_size(edge.size),
+        edge.label, edge.color)
+end
+
+function _with_attributes(record::T, attributes) where {T<:_Record}
+    payload = Dict{String, Any}()
+    for key in fieldnames(T)
+        value = getfield(record, key)
+        isnothing(value) || (payload[string(key)] = value)
+    end
+    _append_payload_attributes!(payload, attributes)
+end
+
+function _payload_records(f, items, compact)
+    if compact && all(item -> isempty(item.attributes), items)
+        return map(f, items)
+    end
+    [_with_attributes(f(item), item.attributes) for item in items]
+end
+
+function _graph_payload(value::SigmaGraph; compact=false)
+    step = _coordinate_quantization_step(value.nodes)
     Dict{String, Any}(
         "id" => value.id,
-        "nodes" => [_node_payload(node; coordinate_step=coordinate_step) for node in value.nodes],
-        "edges" => [_edge_payload(edge) for edge in value.edges],
+        "nodes" => _payload_records(node -> _node_payload(node, step), value.nodes, compact),
+        "edges" => _payload_records(_edge_payload, value.edges, compact),
         "config" => _config_payload(value.config),
         "interaction" => _trim_payload_value(value.interaction),
     )
-end
-
-function _node_payload(node::NodeSpec; coordinate_step::Float64)
-    payload = Dict{String, Any}()
-    payload["id"] = node.id
-    payload["x"] = _trim_float(_quantize_coordinate(node.x, coordinate_step))
-    payload["y"] = _trim_float(_quantize_coordinate(node.y, coordinate_step))
-    node.size != 1.0 && (payload["size"] = _trim_payload_value(node.size))
-    !isnothing(node.label) && (payload["label"] = node.label)
-    !isnothing(node.color) && (payload["color"] = node.color)
-    _append_payload_attributes!(payload, node.attributes)
-    payload
-end
-
-function _edge_payload(edge::EdgeSpec)
-    payload = Dict{String, Any}()
-    payload["key"] = edge.id
-    payload["source"] = edge.source
-    payload["target"] = edge.target
-    edge.size != 1.0 && (payload["size"] = _trim_payload_value(edge.size))
-    !isnothing(edge.label) && (payload["label"] = edge.label)
-    !isnothing(edge.color) && (payload["color"] = edge.color)
-    _append_payload_attributes!(payload, edge.attributes)
-    payload
 end
 
 function _config_payload(config::SigmaConfig)
@@ -114,7 +142,7 @@ function _write_html(io::IO, value::SigmaGraph; runtime=:sigma)
     resolved_runtime = _resolve_display_runtime(runtime)
     graph_id = _escape_html_attribute(value.id)
     payload_id = _escape_html_attribute("$(value.id)-payload")
-    payload = _escape_script_data(JSON3.write(_graph_payload(value)))
+    payload = _escape_script_data(JSON3.write(_graph_payload(value; compact=true)))
     bootstrap, invocation = _runtime_bootstrap(resolved_runtime, value.id)
     print(io, """
     <div id="$(graph_id)" class="large-graphs-jl-root" style="width: $(_escape_html_attribute(value.config.width));">

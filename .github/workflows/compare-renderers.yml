@@ -1,0 +1,53 @@
+name: Compare graph renderers
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/compare-renderers.yml', 'benchmarks/scripts/makie_backends.jl', 'benchmarks/scripts/web_frame.cjs']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: ${{ contains(github.event.head_commit.message, '[wgl-only]') && fromJSON('["WGLMakie"]') || fromJSON('["GLMakie","WGLMakie","CairoMakie","LargeGraphs"]') }}
+    env:
+      JULIA_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 1
+      LIBGL_ALWAYS_SOFTWARE: 1
+      BACKEND: ${{ matrix.backend }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - run: |
+          julia --project=benchmarks -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); b=ENV["BACKEND"]; b=="GLMakie" && Pkg.add("GLMakie"); b=="WGLMakie" && Pkg.add(["WGLMakie","Bonito"])'
+      - if: matrix.backend != 'LargeGraphs'
+        run: xvfb-run -a julia --project=benchmarks benchmarks/scripts/makie_backends.jl "$BACKEND" | tee timings.jsonl
+      - if: matrix.backend == 'LargeGraphs'
+        run: |
+          npm install --no-save @napi-rs/canvas@0.1.97
+          sh benchmarks/scripts/compare_frames.sh frames
+          cat frames/medians.csv
+      - if: matrix.backend == 'WGLMakie'
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory frames &
+          node benchmarks/scripts/web_frame.cjs | tee draws.jsonl
+          test "$(wc -l < draws.jsonl)" -eq 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.backend }}-timings
+          path: |
+            *.jsonl
+            frames/*.csv

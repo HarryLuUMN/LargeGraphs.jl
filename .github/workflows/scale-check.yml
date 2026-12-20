@@ -1,0 +1,27 @@
+name: Large graph capacity check
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/scale-check.yml', 'benchmarks/scripts/stress.jl']
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      JULIA_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+          julia --project=. benchmarks/scripts/stress.jl 1000000
+      - run: |
+          npm install --no-save @napi-rs/canvas@0.1.97
+          /usr/bin/time -v node --max-old-space-size=9000 benchmarks/scripts/offline_pan.cjs 10000.html 1000000.html

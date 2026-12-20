@@ -574,3 +574,95 @@ using Graphs
     @test occursin("window.LargeGraphsWebGPU.render", exported_explicit_webgpu)
     @test !occursin("cdn.jsdelivr.net/npm/pixi.js", exported_explicit_webgpu)
 end
+
+@testset "SFDP synchronous force updates" begin
+    g = path_graph(150)
+    function place(method; iterations=8)
+        layout_graph(g; layout=:force_directed, algorithm=:sfdp,
+            sfdp_method=method, seed=27, iterations, extent=2.0).nodes
+    end
+    xy(nodes) = [(p.x, p.y) for p in nodes]
+    @test xy(place(:direct; iterations=1)) == xy(place(:networklayout; iterations=1))
+    @test xy(place(:auto)) == xy(place(:direct))
+    @test all(p -> max(abs(p.x), abs(p.y)) <= 2.0, place(:direct))
+    @test_throws ArgumentError place(:unknown)
+
+    xs, ys = [0., 3., 0.], [0., 0., 4.]
+    dx, dy, energy = similar(xs), similar(ys), similar(xs)
+    LargeGraphs._sfdp_sweep!(xs, ys, dx, dy, energy, path_graph(3), 0.5, 0.2, 1.0)
+    @test energy[1] ≈ 9^2 + 0.05^2
+    @test dx[1] ≈ 4.5 / sqrt(energy[1])
+    @test dy[1] ≈ -0.025 / sqrt(energy[1])
+    @test xs == [0., 3., 0.] && ys == [0., 0., 4.]
+end
+
+@testset "SFDP near and distant cells" begin
+    n = 1600
+    g = path_graph(n)
+    xs = [sin(i * 0.13) for i in 1:n]
+    ys = [cos(i * 0.07) for i in 1:n]
+    grid = LargeGraphs._sfdp_grid(n)
+    direct = (zeros(n), zeros(n), zeros(n))
+    approx = (zeros(n), zeros(n), zeros(n))
+    LargeGraphs._sfdp_sweep!(xs, ys, direct..., g, 0.1, 0.2, 1.0)
+    LargeGraphs._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
+    @test sort(grid.order) == collect(1:n)
+    @test sum(grid.mass) == n
+    @test grid.offsets[1] == 1 && grid.offsets[end] == n + 1
+    @test all(isfinite, approx[3])
+    @test sum(hypot.(approx[1] .- direct[1], approx[2] .- direct[2])) / n < 0.003
+
+    fill!(xs, 0.0)
+    fill!(ys, 0.0)
+    LargeGraphs._grid_sweep!(grid, xs, ys, approx..., g, 0.1, 0.2, 1.0)
+    @test all(iszero, approx[3])
+    @test length(grid.active) == 1
+
+    function solve(method)
+        data = layout_graph(g; layout=:force_directed, algorithm=:sfdp, sfdp_method=method,
+            iterations=12, seed=21, C=0.4, K=1.5, extent=3.0)
+        [(p.x, p.y) for p in data.nodes]
+    end
+    result = solve(:auto)
+    @test result == solve(:grid)
+    @test all(p -> max(abs(p[1]), abs(p[2])) <= 3.0, result)
+    @test length(unique(result)) == n
+end
+
+@testset "Typed HTML payload" begin
+    a = NodeSpec("α"; x=1/3, label="", color="")
+    b = NodeSpec("b"; size=1/3, label="</script>", color="#ffeedd")
+    e = EdgeSpec("α","b"; size=0.25, id="e1", label="edge")
+    graph = assemble_graph([a,b], [e])
+    for attributes in (false, true)
+        if attributes
+            a.attributes["x"] = 42
+            e.attributes["nested"] = (score=1/3,)
+        end
+        html = sprint(show, MIME"text/html"(), graph)
+        json = match(r"<script type=\"application/json\"[^>]*>(.*?)</script>"s, html).captures[1]
+        decoded = LargeGraphs.JSON3.read(json, Dict{String,Any})
+        @test decoded == LargeGraphs._graph_payload(graph)
+        @test decoded["nodes"][1]["label"] == ""
+        @test decoded["nodes"][2]["label"] == "</script>"
+        @test !haskey(decoded["nodes"][1], "size")
+        @test decoded["edges"][1]["key"] == "e1"
+    end
+end
+
+@testset "Attribute ownership" begin
+    attrs = Dict{String, Any}("weight" => 5)
+    a = NodeSpec("a"; attributes=attrs)
+    b = NodeSpec("b")
+    e = EdgeSpec("a","b"; attributes=attrs)
+    positioned = grid_layout([a,b])
+    positioned[1].attributes["weight"] = 7
+    e.attributes["weight"] = 8
+    @test attrs["weight"] == a.attributes["weight"] == 5
+    @test b.attributes !== NodeSpec("c").attributes
+    @test NodeSpec("x"; attributes=(group=1,)).attributes == Dict("group"=>1)
+    nodes = [a,b]
+    edges = [e]
+    graph = assemble_graph(nodes, edges)
+    @test graph.nodes !== nodes && graph.edges !== edges
+end

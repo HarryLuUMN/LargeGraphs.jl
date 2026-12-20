@@ -231,10 +231,9 @@ Current benchmark takeaway:
 
 ## NetworkLayout Integration
 
-`LargeGraphs` now supports faster force-directed layouts backed by
-[`NetworkLayout.jl`](https://juliagraphs.org/NetworkLayout.jl/stable/). This is
-useful when you want a quicker layout pass without changing the rest of the
-rendering pipeline.
+For large exploratory views, start Julia with `julia -t auto` and use
+`algorithm=:sfdp`. The solver uses [NetworkLayout.jl](https://juliagraphs.org/NetworkLayout.jl/stable/)
+for initialization and chooses a CPU implementation based on the number of nodes.
 
 Typical usage:
 
@@ -249,12 +248,15 @@ viz = render(
 )
 ```
 
-Current status:
+With `sfdp_method=:auto`, graphs under 128 nodes use NetworkLayout. From
+128 nodes, force updates run synchronously across Julia threads. From 1,500
+nodes, the solver also approximates distant repulsion. This changes seeded
+coordinates. Pass `sfdp_method=:networklayout` to reproduce the original
+solver, or `:direct` to evaluate every pair with synchronous updates.
 
-- `:network_spring` and `:sfdp` are available through `force_directed_layout`
-- they are intended as faster alternatives to the package's built-in iterative layouts
-- the integration is alpha-stage and may still need tuning for layout aesthetics on larger graphs
-- `:sfdp` is the recommended default when you want the best speed-quality tradeoff
+The [visualization benchmarks](benchmarks/results/visualization.md) cover
+layout, assembly, export and offline canvas drawing. The speedup depends on
+graph size, the thread count and the rendering stage.
 
 ## API Overview
 
