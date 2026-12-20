@@ -911,10 +911,11 @@ function _network_sfdp_layout(
         C=Float64(C),
         K=Float64(K),
     )
-    sfdp_method in (:auto, :networklayout, :direct) ||
+    sfdp_method in (:auto, :networklayout, :direct, :grid) ||
         throw(ArgumentError("Unsupported SFDP method: $sfdp_method"))
     if sfdp_method === :networklayout || (sfdp_method === :auto && count < 128)
         return _points_to_nodes(nodes, solver(graph); extent)
     end
-    _parallel_sfdp(nodes, graph, solver, extent)
+    use_grid = sfdp_method === :grid || (sfdp_method === :auto && count >= 1500)
+    _parallel_sfdp(nodes, graph, solver, extent, use_grid)
 end

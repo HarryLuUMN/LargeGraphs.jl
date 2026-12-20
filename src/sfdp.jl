@@ -38,14 +38,19 @@ function _sfdp_sweep!(xs, ys, nextx, nexty, energies, g, step, charge, K)
     end
 end
 
-function _parallel_sfdp(nodes, g, solver, extent)
+function _parallel_sfdp(nodes, g, solver, extent, use_grid)
     initial = first(NetworkLayout.LayoutIterator(solver, g))
     xs, ys = first.(initial), last.(initial)
     nextx, nexty, energies = similar(xs), similar(ys), similar(xs)
     step, previous, progress = 1.0, Inf, 0
     charge = solver.C * solver.K^2
+    grid = use_grid ? _sfdp_grid(length(nodes)) : nothing
     for _ in 2:solver.iterations
-        _sfdp_sweep!(xs, ys, nextx, nexty, energies, g, step, charge, solver.K)
+        if isnothing(grid)
+            _sfdp_sweep!(xs, ys, nextx, nexty, energies, g, step, charge, solver.K)
+        else
+            _grid_sweep!(grid, xs, ys, nextx, nexty, energies, g, step, charge, solver.K)
+        end
         xs, nextx = nextx, xs
         ys, nexty = nexty, ys
         step < solver.tol * solver.K && break
@@ -64,4 +69,100 @@ function _parallel_sfdp(nodes, g, solver, extent)
     end
     xs, ys = _rescale_positions(xs, ys; extent)
     [_with_position(node, xs[i], ys[i]) for (i, node) in pairs(nodes)]
+end
+
+# A counting sort makes every run of adjacent cells a contiguous SIMD range.
+function _sfdp_grid(n)
+    side = clamp(ceil(Int, sqrt(n / 6)), 4, 64)
+    cells = side^2
+    (; side, cell=zeros(Int, n), order=zeros(Int, n), x=zeros(n), y=zeros(n),
+       offsets=zeros(Int, cells+1), cx=zeros(cells), cy=zeros(cells),
+       active=Int[], rows=Int[], cols=Int[], mass=Float64[], mx=Float64[], my=Float64[])
+end
+
+function _bin_points!(grid, xs, ys)
+    (;side, cell, order, x, y, offsets, cx, cy) = grid
+    xmin, xmax = extrema(xs)
+    ymin, ymax = extrema(ys)
+    scale = side / max(xmax-xmin, ymax-ymin, 1e-12)
+    fill!(offsets, 0)
+    fill!(cx, 0.0)
+    fill!(cy, 0.0)
+    @inbounds for i in eachindex(xs)
+        col = clamp(floor(Int, (xs[i]-xmin)*scale), 0, side-1)
+        row = clamp(floor(Int, (ys[i]-ymin)*scale), 0, side-1)
+        c = row*side + col + 1
+        cell[i] = c
+        offsets[c] += 1
+        cx[c] += xs[i]
+        cy[c] += ys[i]
+    end
+    for v in (grid.active, grid.rows, grid.cols, grid.mass, grid.mx, grid.my)
+        empty!(v)
+    end
+    cursor = 1
+    @inbounds for c in eachindex(cx)
+        count = offsets[c]
+        if count > 0
+            cx[c] /= count
+            cy[c] /= count
+            row, col = divrem(c-1, side)
+            push!(grid.active, c)
+            push!(grid.rows, row)
+            push!(grid.cols, col)
+            push!(grid.mass, count)
+            push!(grid.mx, cx[c])
+            push!(grid.my, cy[c])
+        end
+        cursor += count
+        offsets[c] = cursor
+    end
+    offsets[end] = cursor
+    @inbounds for i in eachindex(xs)
+        k = offsets[cell[i]] -= 1
+        order[k] = i
+        x[k] = xs[i]
+        y[k] = ys[i]
+    end
+end
+
+# Expand the distant field to first order around the target cell's centroid.
+function _far_field(grid, c, row, col)
+    (;cx, cy, rows, cols, mass, mx, my) = grid
+    x, y = cx[c], cy[c]
+    fx = fy = jxx = jxy = 0.0
+    @inbounds @simd for b in eachindex(mass)
+        near = (abs(rows[b]-row) <= 1) & (abs(cols[b]-col) <= 1)
+        dx, dy = x-mx[b], y-my[b]
+        invd2 = 1.0 / max(dx*dx + dy*dy, 1e-24)
+        w = ifelse(near, 0.0, mass[b]) * invd2
+        fx += w * dx
+        fy += w * dy
+        jxx += w * invd2 * (dy*dy - dx*dx)
+        jxy -= w * invd2 * (2dx*dy)
+    end
+    fx, fy, jxx, jxy
+end
+
+function _grid_sweep!(grid, xs, ys, nextx, nexty, energies, g, step, charge, K)
+    _bin_points!(grid, xs, ys)
+    (;side, offsets, cx, cy, x, y, order) = grid
+    Threads.@threads for b in eachindex(grid.active)
+        c = grid.active[b]
+        row, col = grid.rows[b], grid.cols[b]
+        fx, fy, jxx, jxy = _far_field(grid, c, row, col)
+        @inbounds for k in offsets[c]:offsets[c+1]-1
+            dx, dy = x[k]-cx[c], y[k]-cy[c]
+            rx = fx + jxx*dx + jxy*dy
+            ry = fy + jxy*dx - jxx*dy
+            for r in max(row-1,0):min(row+1,side-1)
+                lo = offsets[r*side + max(col-1,0) + 1]
+                hi = offsets[r*side + min(col+2,side) + 1] - 1
+                ax, ay = _repulsion(x, y, x[k], y[k], lo:hi)
+                rx += ax
+                ry += ay
+            end
+            _sfdp_move!(xs, ys, nextx, nexty, energies, g, order[k], step, charge, K, rx, ry)
+        end
+    end
 end
