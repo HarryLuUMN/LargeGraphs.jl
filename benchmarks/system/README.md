@@ -247,3 +247,8 @@ Use a separate scratch directory for this follow-up so that its summary
 files do not overwrite the full study. Keep the same graph files and
 adapter bundle. Verification reads the original input digests and checks
 the script hashes in every recorded row.
+
+After verifying the shortlist, run `python3 "$B/leader_report.py" results`
+to generate the per-system timing table and threshold wins for each graph.
+The first-frame family includes all seven graphs. The other metrics cover
+the six graphs that have camera updates.
