@@ -11,7 +11,9 @@ if (process.argv[2]==="gl") {
   }
   ctx.putImageData(image,0,0);
   fs.writeFileSync("frames/gl.png",canvas.toBuffer("image/png"));
-  fs.writeFileSync("frames/gl.jpg",canvas.toBuffer("image/jpeg",85));
+  const preview=createCanvas(1000,575);
+  preview.getContext("2d").drawImage(canvas,0,0,1000,575);
+  fs.writeFileSync("frames/gl.jpg",preview.toBuffer("image/jpeg",79));
   process.exit(0);
 }
 function install() {

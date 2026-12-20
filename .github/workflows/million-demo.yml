@@ -61,7 +61,7 @@ jobs:
         run: |
           xvfb-run -a julia --project=benchmarks examples/million/makie.jl GLMakie
           node examples/million/capture.cjs gl
-          base64 -w 3000 frames/gl.jpg | sed 's/^/gl-preview /'
+
       - name: Export GraphMakie with WGLMakie
         run: xvfb-run -a julia --project=benchmarks examples/million/makie.jl WGLMakie
       - name: Check both interactive pages in Chromium
@@ -71,6 +71,16 @@ jobs:
           trap 'kill "$server" || true' EXIT
           node examples/million/capture.cjs million
           node examples/million/capture.cjs makie
+      - name: Save a small GL preview
+        if: always() && hashFiles('frames/gl.jpg') != ''
+        run: |
+          python3 - <<'PYTHON'
+          import base64, pathlib, time
+          data = base64.b64encode(pathlib.Path("frames/gl.jpg").read_bytes()).decode()
+          for i in range(0,len(data),2000):
+              print("gl-preview",data[i:i+2000],flush=True)
+              time.sleep(0.08)
+          PYTHON
       - uses: actions/upload-artifact@v4
         if: always()
         with:
