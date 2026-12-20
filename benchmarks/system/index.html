@@ -15,7 +15,14 @@ async function execute(job){
      if(job.track==="host")return host(f,job);
      const loaded=new Promise(r=>f.onload=r);
      f.src='/trial.html';main.append(f);await loaded;
-     return f.contentWindow.start(job);
+     const hashes={};
+     for(const name of ['lg.js','trial.js']){
+       const script=f.contentDocument.querySelector('script[src^="'+name+'?v="]');
+       if(!script)throw Error('Missing pinned script '+name);
+       hashes[name]=new URL(script.src).searchParams.get('v');
+     }
+     const result=await f.contentWindow.start(job);
+     return {...result,hashes};
    };
    return await Promise.race([run(),new Promise((_,reject)=>guard=setTimeout(()=>reject(Error('timeout')),60000))]);
  }catch(e){return {error:String(e).slice(0,300),stack:String(e.stack).slice(0,420)}}

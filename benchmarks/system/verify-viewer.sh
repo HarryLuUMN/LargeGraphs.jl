@@ -17,3 +17,13 @@ Path('check-queue').write_text(json.dumps(jobs))
 Path('check-queue').replace('queue.json')
 PY
 python3 "$B/chain.py" verify-view
+python3 - <<'CHECK'
+import hashlib, json
+from pathlib import Path
+expected={f:hashlib.sha256((Path('public')/f).read_bytes()).hexdigest() for f in ('lg.js','trial.js')}
+for line in Path('verify-view/samples.jsonl').read_text().splitlines():
+    row=json.loads(line)
+    assert row['hashes']==expected
+    assert len(row['metrics'])==9 and row['kind'] in ('2D','WebGL2')
+    assert row['motion']['changed']>=100
+CHECK

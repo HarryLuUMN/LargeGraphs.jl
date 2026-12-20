@@ -1,6 +1,6 @@
 # Same-machine graph visualization study
 
-Use a scratch directory **outside** the checkout. All results stay local. The
+Use a scratch directory **outside** the checkout. The runner writes files locally. The
 browser is the actual benchmark process. Only localhost is used at runtime.
 Apple Silicon runs use Metal through Chromium, with the reported ANGLE renderer
 recorded per trial. Do not mix in headless SwiftShader or cloud results.
@@ -87,7 +87,10 @@ manifest before reading each run. All PNGs remain in the original run folders.
 - **Direct** repeats pipeline with `sfdp_positions` for every viewer. This
   new entry point reuses adjacency lists. Run `julia --project="$B"
   "$B/check_layout.jl" public/inputs` to check both coordinate APIs and
-  the original fixture bytes separately from timing.
+  the original fixture bytes separately from timing. Fixed coordinates pass
+  through the compact exporter's quantization and six-decimal rounding.
+  Layout tracks send raw Float32 pairs. Both APIs must match at Float64
+  and Float32, and the compact export must match the fixed fixture bytes.
 - **Host** starts before a request to a warm Python or Julia process. It
   includes reading the arrays, API calls, creating HTML or an inline PNG,
   HTTP delivery, loading in a new iframe and the first visually nonempty
@@ -199,3 +202,14 @@ python3 "$B/chain.py" scale-capacity
 python3 "$B/freeze.py" scale scale-capacity
 venv/bin/python "$B/followup.py" results scale order
 ```
+
+
+## Viewer identity
+
+The server pins the viewer and trial scripts to their SHA-256 digests and
+sets Subresource Integrity on both before timing starts. A new trial page
+is generated for every iframe. The controller records both digests with
+the result. The QA run checks that it executed the expected verifier, and
+rejects ordinary timing rows. Restart the server and reload the controller
+when upgrading from the original study harness. Earlier trial rows predate
+this instrumentation. Their manifests identify the deployed files.

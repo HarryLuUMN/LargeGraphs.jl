@@ -1,5 +1,5 @@
 """Local, serial work queue. Run inside the scratch directory, separate from the repo."""
-import base64, json, os, subprocess, sys, threading, time, traceback
+import base64, hashlib, json, os, subprocess, sys, threading, time, traceback
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
@@ -37,6 +37,13 @@ class H(SimpleHTTPRequestHandler):
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
         if self.headers['Host']!='127.0.0.1:'+str(PORT):return self.send_error(403)
+        if self.path=='/trial.html':
+            page=Path('public/trial.html').read_text()
+            for file in ('lg.js','trial.js'):
+                digest=hashlib.sha256((Path('public')/file).read_bytes())
+                integrity=base64.b64encode(digest.digest()).decode()
+                page=page.replace(f'src="{file}"',f'src="{file}?v={digest.hexdigest()}" integrity="sha256-{integrity}"')
+            return self.respond(page.encode(),'text/html; charset=utf-8')
         if self.path=='/next':
             with lock:return self.respond(task())
         return super().do_GET()

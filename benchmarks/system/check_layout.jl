@@ -10,6 +10,12 @@ for n in [1000,2708,4039,10000]
     ref=layout_graph(g;layout=:force_directed,algorithm=:sfdp,options...)
     ps=sfdp_positions(g; options...)
     @assert [(x.x,x.y) for x in ref.nodes]==ps
-    @assert read(name*".xy")==reinterpret(UInt8,Float32[v for p in ps for v in p])
-    println(n," nodes, ",ne(g)," edges, identical coordinates at Float64 and matching Float32 bytes")
+    direct = Float32[v for p in ps for v in p]
+    @assert direct == Float32[v for node in ref.nodes for v in (node.x, node.y)]
+    # The fixed fixtures use the compact exporter's quantized coordinates.
+    graph = assemble_graph(ref; config=SigmaConfig(width="1200px",height="800px"))
+    compact = LargeGraphs._graph_payload(graph; compact=true)["nodes"]
+    fixed = Float32[v for node in compact for v in (node.x, node.y)]
+    @assert read(name*".xy")==reinterpret(UInt8,fixed)
+    println(n," nodes, ",ne(g)," edges, identical raw Float64 and Float32 coordinates, compact fixture bytes match")
 end
