@@ -14,14 +14,18 @@ const { chromium } = require("playwright");
               if (!window.firstDraw && this.canvas.width>=1000) {
                 this.finish();
                 window.firstDraw=performance.now();
+                console.log("frame-ms="+window.firstDraw);
               }
               return result;
             };
           }
         });
-        await page.goto("http://127.0.0.1:8000/"+n+"-"+i+".html");
-        await page.waitForFunction(()=>window.firstDraw>0);
-        const ms=await page.evaluate(()=>window.firstDraw);
+        const [event] = await Promise.all([
+          page.waitForEvent("console", {predicate: msg => msg.text().startsWith("frame-ms="), timeout:180000}),
+          page.goto("http://127.0.0.1:8000/"+n+"-"+i+".html", {waitUntil:"commit", timeout:120000})
+        ]);
+        const ms=Number(event.text().split("=")[1]);
+        if (!(ms > 0)) throw new Error("Invalid frame time");
         console.log(JSON.stringify({n,i,firstWebGLDraw:ms}));
         await page.close();
       }

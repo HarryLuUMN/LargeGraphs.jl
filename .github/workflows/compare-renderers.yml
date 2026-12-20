@@ -8,16 +8,19 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        backend: [GLMakie, WGLMakie, CairoMakie, LargeGraphs]
+        backend: ${{ contains(github.event.head_commit.message, '[wgl-only]') && fromJSON('["WGLMakie"]') || fromJSON('["GLMakie","WGLMakie","CairoMakie","LargeGraphs"]') }}
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
       LIBGL_ALWAYS_SOFTWARE: 1
       BACKEND: ${{ matrix.backend }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +43,7 @@ jobs:
           npx playwright install chromium
           python3 -m http.server 8000 --bind 127.0.0.1 --directory frames &
           node benchmarks/scripts/web_frame.cjs | tee draws.jsonl
+          test "$(wc -l < draws.jsonl)" -eq 28
       - uses: actions/upload-artifact@v4
         if: always()
         with:
