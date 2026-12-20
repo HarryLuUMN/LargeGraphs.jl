@@ -1,8 +1,8 @@
-## Order · 2026-12-20T08:05:49-06:00
+## Leaders · 2026-12-20T08:07:40-06:00
 
 | Batch | Records |
 |---|---:|
-| order-fixed | 220 / 220 |
+| leaders-fixed | 25 / 312 |
 
 <!-- followup --># LargeGraphs system benchmark
 
