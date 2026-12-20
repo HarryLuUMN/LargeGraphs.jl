@@ -1,2 +1,7 @@
 # Bundled PixiJS runtime and dependencies
 /assets/webgpu-viewer.js linguist-generated=true
+
+# Archived experiments duplicate renderer source for reproduction
+/benchmarks/results/system/**/lg.js linguist-generated=true
+/benchmarks/results/system/**/force.js linguist-generated=true
+/benchmarks/results/system/pilot/variants/*.js linguist-generated=true
