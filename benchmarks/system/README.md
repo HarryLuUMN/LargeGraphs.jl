@@ -185,3 +185,17 @@ mkdir order-results
 ln -s ../results/order order-results/order
 python3 "$B/summary.py" order-results order
 ```
+
+## Repeated capacity
+
+Repeat the one-million-vertex test with all four viewers. The follow-up
+script checks the sealed viewer, deployed inputs, browser and validation
+flags against the full rerun. It also generates per-trial predecessor data
+and summed camera sessions for the order check.
+
+```sh
+python3 "$B/jobs.py" scale-capacity capacity 7
+python3 "$B/chain.py" scale-capacity
+python3 "$B/freeze.py" scale scale-capacity
+venv/bin/python "$B/followup.py" results scale order
+```
