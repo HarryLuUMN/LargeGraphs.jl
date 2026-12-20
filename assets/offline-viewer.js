@@ -106,9 +106,11 @@
     const nodes = Array.isArray(payload.nodes) ? payload.nodes : [];
     const edges = Array.isArray(payload.edges) ? payload.edges : [];
     const nodeMap = new Map();
-    for (const node of nodes) {
-      nodeMap.set(String(node.id), node);
-    }
+    const positions = nodes.map(function (node) {
+      const point = { x: 0, y: 0, node };
+      nodeMap.set(String(node.id), point);
+      return point;
+    });
 
     const baseBounds = boundsFromNodes(nodes);
     let zoom = 1;
@@ -138,7 +140,7 @@
         width, height, 0, 0, width, height);
     }
 
-    function project(node) {
+    function project() {
       const padding = 36;
       const spanX = baseBounds.maxX - baseBounds.minX;
       const spanY = baseBounds.maxY - baseBounds.minY;
@@ -147,10 +149,10 @@
       const scale = Math.min(sx, sy) * zoom;
       const cx = (baseBounds.minX + baseBounds.maxX) / 2;
       const cy = (baseBounds.minY + baseBounds.maxY) / 2;
-      return {
-        x: (Number(node.x) - cx) * scale + width / 2 + panX,
-        y: (cy - Number(node.y)) * scale + height / 2 + panY,
-      };
+      for (const p of positions) {
+        p.x = (Number(p.node.x) - cx) * scale + width / 2 + panX;
+        p.y = (cy - Number(p.node.y)) * scale + height / 2 + panY;
+      }
     }
 
     function draw() {
@@ -161,27 +163,29 @@
       context.fillStyle = payload.config?.background || "#ffffff";
       context.fillRect(-pad, -pad, width + 2 * pad, height + 2 * pad);
 
+      project();
       context.lineCap = "round";
+      context.globalAlpha = 0.7;
+      let lastColor, lastWidth;
       for (const edge of edges) {
-        const source = nodeMap.get(String(edge.source));
-        const target = nodeMap.get(String(edge.target));
-        if (!source || !target) {
+        const a = nodeMap.get(String(edge.source));
+        const b = nodeMap.get(String(edge.target));
+        if (!a || !b) {
           continue;
         }
-        const a = project(source);
-        const b = project(target);
         context.beginPath();
         context.moveTo(a.x, a.y);
         context.lineTo(b.x, b.y);
-        context.strokeStyle = edge.color || "#94a3b8";
-        context.lineWidth = clamp(Number(edge.size) || 1, 0.5, 6);
-        context.globalAlpha = 0.7;
+        const color = edge.color || "#94a3b8";
+        const width = clamp(Number(edge.size) || 1, 0.5, 6);
+        if (color !== lastColor) context.strokeStyle = lastColor = color;
+        if (width !== lastWidth) context.lineWidth = lastWidth = width;
         context.stroke();
       }
 
       context.globalAlpha = 1;
-      for (const node of nodes) {
-        const p = project(node);
+      for (const p of positions) {
+        const node = p.node;
         const radius = clamp((Number(node.size) || 1) * 2.4, 2, 14);
         context.beginPath();
         context.arc(p.x, p.y, radius, 0, 2 * Math.PI);

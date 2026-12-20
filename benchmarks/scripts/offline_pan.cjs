@@ -2,6 +2,7 @@
 const { createCanvas } = require("@napi-rs/canvas");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
 const width = 1200, height = 800;
 let seed = 3321;
 function random() {
@@ -36,13 +37,24 @@ global.document = {
   }
 };
 require(path.resolve("assets/offline-viewer.js"));
-function trial() {
+function trial(file, check = false) {
+  if (file) {
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(html.includes(fs.readFileSync("assets/offline-viewer.js", "utf8")));
+    payload.textContent = html.match(/<script type="application\/json"[^>]*>(.*?)<\/script>/s)[1];
+  }
   const start = performance.now();
   const viz = window.LargeGraphsOffline.render("viz");
   const ctx = canvas.getContext("2d");
   const flush = () => ctx.getImageData(0,0,1,1);
   flush();
   const first = performance.now() - start;
+  if (file) {
+    const image = ctx.getImageData(0,0,width,height).data;
+    assert.ok(image.some(x => x < 100));
+    console.log(JSON.stringify({file:path.basename(file),first}));
+    return;
+  }
   const times = [];
   handlers.pointerdown({clientX:100, clientY:100});
   for (let i=1; i<=30; i++) {
@@ -53,12 +65,31 @@ function trial() {
   }
   handlers.pointerup({});
   const pixels = () => ctx.getImageData(0,0,width,height).data;
-  const before = pixels();
-  viz.redraw();
-  const after = pixels();
-  const mae = before.reduce((sum,x,i) => sum + Math.abs(x-after[i]),0)/after.length;
-  assert.ok(mae < 0.5, 'pan vs full redraw MAE ' + mae);
-  assert.ok(after.some(x => x < 100));
+  function checkRedraw() {
+    const before = pixels();
+    viz.redraw();
+    const after = pixels();
+    const error = before.reduce((sum,x,i) => sum + Math.abs(x-after[i]),0)/after.length;
+    assert.ok(error < 0.5, 'pan vs full redraw MAE ' + error);
+    assert.ok(after.some(x => x < 100));
+    return error;
+  }
+  const mae = checkRedraw();
   console.log(JSON.stringify({first,times,mae}));
+  if (check) {
+    handlers.pointerdown({clientX:0,clientY:0});
+    handlers.pointermove({clientX:-190,clientY:135});
+    handlers.pointerup({});
+    checkRedraw();
+    handlers.wheel({deltaY:-1,preventDefault() {}});
+    handlers.pointerdown({clientX:0,clientY:0});
+    handlers.pointermove({clientX:45.5,clientY:-22.75});
+    handlers.pointerup({});
+    checkRedraw();
+  }
 }
-for (let i=0;i<3;i++) trial();
+if (process.argv.length > 2) {
+  for (const file of process.argv.slice(2)) trial(file);
+} else {
+  for (let i=0;i<3;i++) trial(null, i === 2);
+}
