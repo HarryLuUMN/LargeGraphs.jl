@@ -257,6 +257,9 @@ solver, or `:direct` to evaluate every pair with synchronous updates.
 The [visualization benchmarks](benchmarks/results/visualization.md) cover
 layout, assembly, export and offline canvas drawing. The speedup depends on
 graph size, the thread count and the rendering stage.
+The [offline canvas comparison](benchmarks/results/frames/batched/README.md)
+includes seven graph sizes, two real networks, a million-node capacity test
+and a breakdown of the time saved by each rendering change.
 
 ## API Overview
 
