@@ -16,7 +16,8 @@ for r in rows("julia.jsonl"):
     r["skia"] = skia[f'{r["n"]}-{r["i"]}.html']
     r["lg_frame"] = r["html"] + r["skia"]
     r["lg_total"] = r["layout"] + r["lg_frame"]
-    r["gm_total"] = r["layout"] + r["cairo"]
+    if "cairo" in r:
+        r["gm_total"] = r["layout"] + r["cairo"]
     results.append(r)
 
 with (out / "samples.csv").open("w") as f:

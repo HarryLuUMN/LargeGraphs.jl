@@ -1,5 +1,9 @@
-using Graphs, LargeGraphs, CairoMakie, GraphMakie, JSON3
-CairoMakie.activate!(px_per_unit=1)
+using Graphs, LargeGraphs, JSON3
+const LG_ONLY = get(ENV, "LG_ONLY", "0") == "1"
+if !LG_ONLY
+    using CairoMakie, GraphMakie
+    CairoMakie.activate!(px_per_unit=1)
+end
 include(joinpath(@__DIR__, "..", "src", "Scenarios.jl"))
 
 function cairo_frame(g, xy)
@@ -30,6 +34,13 @@ function compare(g, out, samples)
         end_json = prevind(html, first(findnext("</script>", html, start_json)))
         payload = JSON3.read(SubString(html, start_json, end_json))
         @assert length(payload.nodes)==n && length(payload.edges)==ne(g)
+        record = (;n,m=ne(g),i,layout=(t1-t0)/1e6,html=(t2-t1)/1e6)
+        if LG_ONLY
+            @assert all(p -> isfinite(p.x) && isfinite(p.y), payload.nodes)
+            println(JSON3.write((;record...,bytes=filesize(path))))
+            flush(stdout)
+            continue
+        end
         xy = [Point2f(p.x,p.y) for p in payload.nodes]
         GC.gc()
         start = time_ns()
@@ -37,7 +48,7 @@ function compare(g, out, samples)
         stop = time_ns()
         i == 0 && @info "frame" size(pixels) xy[1]
         @assert length(pixels)==1200*800 && any(!=(pixels[1]),pixels)
-        println(JSON3.write((;n,m=ne(g),i,layout=(t1-t0)/1e6,html=(t2-t1)/1e6,cairo=(stop-start)/1e6)))
+        println(JSON3.write((;record...,cairo=(stop-start)/1e6)))
         flush(stdout)
     end
 end

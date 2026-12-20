@@ -582,7 +582,12 @@ end
             sfdp_method=method, seed=27, iterations, extent=2.0).nodes
     end
     xy(nodes) = [(p.x, p.y) for p in nodes]
-    @test xy(place(:direct; iterations=1)) == xy(place(:networklayout; iterations=1))
+    nl = LargeGraphs.NetworkLayout
+    initial = first(nl.LayoutIterator(nl.SFDP(seed=27, iterations=1), g))
+    direct = place(:direct; iterations=1)
+    @test xy(direct) == xy(LargeGraphs._points_to_nodes(direct, initial; extent=2.0))
+    @test xy(place(:networklayout; iterations=1)) ==
+          xy(LargeGraphs._points_to_nodes(direct, nl.SFDP(seed=27, iterations=1)(g); extent=2.0))
     @test xy(place(:auto)) == xy(place(:direct))
     @test all(p -> max(abs(p.x), abs(p.y)) <= 2.0, place(:direct))
     @test_throws ArgumentError place(:unknown)
@@ -665,4 +670,32 @@ end
     edges = [e]
     graph = assemble_graph(nodes, edges)
     @test graph.nodes !== nodes && graph.edges !== edges
+end
+
+@testset "Packed offline graph" begin
+    g = path_graph(3)
+    pos = [(1.0,0.0),(2.0,3.0),(3.0,0.0)]
+    view = packed_graph(g, pos; colors=["#112233","#abcdEF","#001122"])
+    live = packed_graph(g, pos; simulation=true)
+    @test live.simulation && !view.simulation
+    @test occursin("const force64", repr(MIME"text/html"(),live))
+    @test !occursin("const force64", repr(MIME"text/html"(),view))
+    @test view.xy == Float32[1,0,2,3,3,0]
+    @test view.links == UInt32[0,1,1,2]
+    @test view.colors == UInt32[0x112233,0xabcdef,0x001122]
+    html = repr(MIME"text/html"(),view)
+    @test occursin("window.LargeGraphsOffline.renderPacked(",html)
+    @test occursin("AAAAAAEAAAABAAAAAgAAAA==",html)
+    @test !occursin("cdn.jsdelivr.net",html)
+    mktempdir() do dir
+        path = joinpath(dir,"packed.html")
+        @test savehtml(path,view)==path
+        @test startswith(read(path,String),"<!doctype html>")
+    end
+    @test_throws ArgumentError packed_graph(g,pos; node_color="red")
+    @test_throws ArgumentError packed_graph(g,pos; size=0)
+    @test_throws DimensionMismatch packed_graph(g,pos; colors=["#112233"])
+    @test_throws DimensionMismatch packed_graph(g,pos[1:2])
+    @test_throws ArgumentError packed_graph(g,[(NaN,0),pos[2],pos[3]])
+    @test isempty(packed_graph(SimpleGraph(1),[(0,0)]).links)
 end

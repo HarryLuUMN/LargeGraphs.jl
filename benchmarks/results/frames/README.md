@@ -1,5 +1,9 @@
 # First-frame comparison on shared coordinates
 
+[Same-host benchmark](paired/README.md) compares both viewer versions and three Makie backends in ten balanced rounds on each of nine graphs.
+
+[Updated offline canvas results](batched/README.md) compare the new viewer with the historical timings below.
+
 ![Median time to a rasterized frame on Apple M4](local.png)
 
 The two renderers received the same simple undirected graph and SFDP layout.

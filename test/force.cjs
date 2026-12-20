@@ -1,0 +1,68 @@
+const assert=require("node:assert/strict");
+const {createCanvas}=require("@napi-rs/canvas");
+global.window={};
+require("../assets/force-viewer.js");
+require("../assets/offline-viewer.js");
+const {create}=window.LargeGraphsForce;
+const xy=new Float32Array([-5,0,5,0]), links=new Uint32Array([0,1]);
+const pair=create(xy,links,{strength:0,distance:20});
+pair.step();
+const delta=3*Math.pow(.001,1/300);
+assert.ok(Math.abs(pair.positions[0]+5+delta)<1e-5);
+assert.ok(Math.abs(pair.positions[2]-5-delta)<1e-5);
+assert.deepEqual([...xy],[-5,0,5,0]);
+assert.throws(()=>create(xy,new Uint32Array([1,2])),RangeError);
+assert.throws(()=>pair.step(-1),RangeError);
+assert.throws(()=>pair.pin(1,Infinity,2),RangeError);
+pair.pin(0,8,10);pair.step(4);
+assert.deepEqual([...pair.positions.slice(0,2)],[8,10]);
+pair.release();pair.step();
+assert.notEqual(pair.positions[0],8);
+const n=1024,p=Float32Array.from({length:n*2},(_,i)=>i%2?70*Math.sin(3*i):30*Math.cos(i));
+const empty=new Uint32Array();
+const sim=create(p,empty,{strength:1});
+const at=sim.step(), decay=Math.pow(.001,1/300);
+let error=0,magnitude=0;
+for(let i=0;i<n;i+=7){
+  let x=0,y=0;
+  for(let j=0;j<n;j++)if(j!==i){
+    const dx=p[2*i]-p[2*j], dy=p[2*i+1]-p[2*j+1];
+    const r=Math.max(Math.hypot(dx,dy),dx*dx+dy*dy);
+    x+=dx/r;y+=dy/r;
+  }
+  const mx=p.filter((_,k)=>k%2===0).reduce((a,b)=>a+b,0)/n;
+  const my=p.filter((_,k)=>k%2===1).reduce((a,b)=>a+b,0)/n;
+  error+=Math.hypot((at[2*i]-p[2*i]+mx)/(.6*decay)-x,(at[2*i+1]-p[2*i+1]+my)/(.6*decay)-y);
+  magnitude+=Math.hypot(x,y);
+}
+assert.ok(error/magnitude<.05,error/magnitude);
+const coincident=create(new Float32Array(400),empty);
+assert.ok(coincident.step(10).every(Number.isFinite));
+let screen,events={},next;
+global.requestAnimationFrame=cb=>{next=cb;return 1};
+global.cancelAnimationFrame=()=>{next=null};
+const stage={style:{},clientWidth:640,clientHeight:480,appendChild(el){if(el.getContext)screen=el}};
+global.document={getElementById:()=>({id:"root",querySelector:()=>stage}),createElement(){
+  const el=createCanvas(1,1);el.style={};el.addEventListener=(name,fn)=>{events[name]=fn};
+  el.getBoundingClientRect=()=>({left:20,top:10,width:320,height:240});
+  el.setPointerCapture=()=>{};
+  return el;
+}};
+const view=window.LargeGraphsOffline.renderBuffers("root",xy,links,{simulation:{autostart:false}});
+const motion=view.motion;
+assert.ok(motion);
+assert.equal(next,undefined);
+view.setCamera(2,24,0);
+const emit=(name,x,y)=>events[name]({clientX:20+x/2,clientY:10+y/2,pointerId:1});
+view.setCamera(.5,24,0);
+const x=(motion.positions[0]-320)*.5+344;
+emit("pointerdown",x,240);
+emit("pointermove",234,230);next();
+assert.deepEqual([...motion.positions.slice(0,2)],[100,220]);
+assert.ok(screen.getContext("2d").getImageData(234,230,1,1).data[0]<100);
+emit("pointerup",234,230);next();
+assert.notEqual(motion.positions[0],100);
+motion.stop();assert.equal(next,null);
+motion.restart();assert.equal(typeof next,"function");
+motion.stop();
+console.log("Spring, pin/release, dense cells and pointer tests passed, relative charge error",error/magnitude);

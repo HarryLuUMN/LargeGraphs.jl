@@ -257,6 +257,13 @@ solver, or `:direct` to evaluate every pair with synchronous updates.
 The [visualization benchmarks](benchmarks/results/visualization.md) cover
 layout, assembly, export and offline canvas drawing. The speedup depends on
 graph size, the thread count and the rendering stage.
+The [same-host rendering study](benchmarks/results/frames/paired/README.md)
+compares the old and new offline viewer against GraphMakie with CairoMakie,
+GLMakie and WGLMakie. It reports separate offscreen and Chromium timings,
+P95 values and paired bootstrap intervals across nine graphs.
+The [offline canvas comparison](benchmarks/results/frames/batched/README.md)
+includes seven graph sizes, two real networks, a million-node capacity test
+and a breakdown of the time saved by each rendering change.
 
 ## API Overview
 
@@ -582,3 +589,61 @@ Source pages:
 - `examples/demo_webgpu_runtime.ipynb`: experimental WebGPU runtime demo.
 - `examples/demo_large_graph.jl`: script demo with standalone export.
 - `test/runtests.jl`: package tests.
+
+### Packed offline rendering
+
+For a graph with known coordinates, `packed_graph` avoids one JSON object per
+node and edge. It returns an HTML-displayable view for Julia notebooks and
+standalone exports. See [PackedGraphs.ipynb](examples/PackedGraphs.ipynb).
+
+```julia
+using Graphs, LargeGraphs
+g = cycle_graph(1000)
+xy = [(cospi(2i/nv(g)), sinpi(2i/nv(g))) for i in vertices(g)]
+view = packed_graph(g, xy; node_color="#2563eb")
+savehtml("cycle.html", view)
+```
+
+This experimental path supports pan, zoom, one marker size in (0,2], optional
+per-node `colors` (hex RGB), one edge color and one-pixel straight lines.
+It embeds Float32 coordinates, UInt32 endpoints and the renderer. It omits
+labels, arrows, original IDs and arbitrary metadata. Use the standard graph
+format for these. Layout is separate. The standard offline viewer also uses
+the new raster kernel for compatible styles. JS rendering is retained for
+other styles and for environments that block WebAssembly.
+
+Rebuild the embedded kernel with LLVM clang and wasm-ld on PATH using
+`sh assets/raster/build.sh`. No compiler, server or CDN is needed to view
+an exported graph. JS hosts can call
+`LargeGraphsOffline.renderBuffers(rootId, xy, links, options)` with interleaved
+Float32 coordinates, zero-based Uint32 endpoint pairs and a host containing
+a sized `.large-graphs-jl-stage`. Keep coordinates immutable for the view's
+lifetime. The fast camera accepts `setCamera(zoom, dx, dy)` in screen pixels.
+
+### Live force layout
+
+The experimental `packed_graph(g, xy; simulation=true)` view uses the supplied
+positions as a starting point. It runs a browser-side spring simulation with
+velocity damping, multilevel grid repulsion and centering. Drag a node to pin
+it temporarily. Releasing it lets the layout settle. Drag empty space to pan
+and use the wheel to zoom. Positions stay in the browser. No Julia server is
+needed after export. See the last cell in [PackedGraphs.ipynb](examples/PackedGraphs.ipynb).
+
+The live mode needs WebAssembly and a supported canvas size (each side
+73–4096 CSS pixels and at most four million pixels in total). Otherwise
+the view supports static pan and zoom. The default stays fixed. Live
+positions are approximate and may differ from D3 or the Julia SFDP solver.
+Rebuild its separate module with `sh assets/raster/build-force.sh`.
+
+JS hosts loading both viewer scripts can set `simulation: {autostart: false}`
+in `renderBuffers`, then call `view.motion.tick(k)`, `start()`, `stop()`
+or `restart()`. Set `simulation.screenCoordinates` to true for input in
+top-left-origin canvas pixels. Other options include `distance` (100 px)
+and repulsion `strength` (4000 divided by vertex count).
+
+### Cross-language benchmarks
+
+See the [rendering and live layout study](benchmarks/results/cross/README.md)
+for the tested machines, [per-size tables](benchmarks/results/cross/tables.md),
+first frames, camera updates, force steps, per-change measurements and raw trials.
+Each comparison uses a single CPU runner with software WebGL.

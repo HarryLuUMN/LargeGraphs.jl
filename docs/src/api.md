@@ -8,6 +8,7 @@ GraphEvent
 InteractionState
 SigmaConfig
 SigmaGraph
+packed_graph
 layout_graph
 assemble_graph
 random_layout
@@ -356,6 +357,17 @@ the graph has at least 1,000 nodes and edges combined and the enlarged canvas
 fits in four million pixels. This consumes up to about 16 MB of extra RGBA
 storage. Zoom, crossing the border and finishing a fractional-pixel pan
 trigger a fresh draw. Sigma and WebGPU keep their own rendering paths.
+
+For self-contained `savehtml` exports, the offline viewer automatically batches
+at least 512 uniform, one-pixel edges when the background, nodes and edges use
+opaque six-digit hex colors or their defaults. It blends every edge into a
+coverage buffer, including overlaps. With at least 2,048 identical markers
+of size at most 2 and no visible labels, it also reuses circle masks at
+1/16-pixel offsets. Antialiasing can differ slightly from native Canvas.
+Other marker styles use Canvas on top of the batched edges. Mixed edge
+styles, translucent colors or canvases exceeding four million pixels or
+4,096 pixels per side use native drawing throughout. No API changes are
+required.
 
 The `:gpu` backend is currently experimental and implemented only for the
 Fruchterman-Reingold path through the optional `CUDA.jl` package extension. If

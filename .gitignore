@@ -10,3 +10,5 @@ benchmarks/results/artifacts/*
 !benchmarks/results/raw/.gitkeep
 !benchmarks/results/artifacts/.gitkeep
 !benchmarks/results/summary.md
+
+million-output/

@@ -96,11 +96,37 @@ interaction_events(state)
 The viewer also shows hover tooltips, supports click-to-select, and highlights
 neighbors of the selected node in the browser.
 
+## Offline packed views and node dragging
+
+For a large graph with known positions, [`packed_graph`](@ref) returns
+a self-contained HTML view. Use the result as the last expression in a cell.
+
+```julia
+using Graphs, LargeGraphs
+g = barabasi_albert(2_000, 2; seed=42)
+xy = [(sqrt(i)*cos(2.4i), sqrt(i)*sin(2.4i)) for i in vertices(g)]
+view = packed_graph(g, xy; simulation=true, config=SigmaConfig(height="620px"))
+view
+```
+
+Drag a node to hold it and release it to resume movement. Dragging empty
+space pans the view and the wheel zooms. For fixed positions omit
+`simulation=true`. Use `savehtml("live.html", view)` to share an offline
+copy. Reloading starts from the original positions. Browser movement does
+not modify the Julia input.
+
+This experimental format uses one marker size, RGB hex colors, and
+straight edges. It omits labels, arbitrary attributes, arrows, and Julia
+interaction events. The live mode needs WebAssembly and a canvas between
+73 and 4,096 CSS pixels on each side with at most four million pixels.
+Outside these limits the viewer falls back to static pan and zoom.
+
 ## Demos in This Repository
 
 For a workflow-oriented overview of the repository examples, see `examples/README.md` in the project root.
 
 
+- `examples/PackedGraphs.ipynb` shows fixed and live offline views.
 - `examples/demo_staged_pipeline.ipynb` shows the recommended staged workflow.
 - `examples/demo_notebook.ipynb` shows notebook rendering workflows and large-graph viewing.
 - `examples/demo_gallery_build.ipynb` shows how to build the standalone gallery from a notebook-friendly workflow.

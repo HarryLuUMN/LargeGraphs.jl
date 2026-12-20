@@ -109,3 +109,42 @@ Start with:
 ### I want a browseable showcase site
 Start with:
 - <https://github.com/HarryLuUMN/LargeGraphGallery>
+
+## One million vertices
+
+Open [million.html](million/million.html) locally in a browser. Drag to pan,
+use the wheel or double-click to zoom, and select 深入社群 to jump to a community.
+全图 restores the overview. The demo runs entirely offline.
+
+This synthetic graph repeats one 1,000-vertex SFDP layout in 1,000
+rotated, scaled communities across 20 colored regions. Each community has
+2,994 internal edges and six outgoing links, giving 3,000,000 edges.
+The custom viewer shares the offline line rasterizer, uses the repeated
+topology to keep the file small, and skips offscreen communities on zoom.
+The benchmark uses a different graph and the standard viewer.
+
+Rebuild from the repository root with `julia --project=. examples/million/build.jl`.
+
+### Same data in GraphMakie
+
+The [Makie demo job](../.github/workflows/million-demo.yml) reconstructs
+the exact coordinates and edge list from the offline example, checks graph
+counts, and renders with GLMakie and WGLMakie. The artifact includes the
+two standalone browser pages and the rendered frames. Serve the extracted
+directory locally and open `makie.html` for WGLMakie or `million.html` for
+the custom LargeGraphs demo. This is a single demonstration with different
+styles and storage formats, separate from the repeated frame benchmarks.
+
+### Local Julia notebook
+
+[MillionGraphs.ipynb](million/MillionGraphs.ipynb) embeds the synthetic demo
+and reconstructs its graph in Julia. Start with the first two code cells in
+IJulia 1.12. The remaining cells create a separate package environment and
+display each result inline. LargeGraphs retains its viewer controls.
+GLMakie renders offscreen and WGLMakie uses a standalone WebGL canvas.
+Pan or zoom these two previews and double-click to reset the viewport.
+GL timings include pixel readback. Web timings separate Julia export
+from first-frame readback and exclude notebook transport. Run in order
+in a trusted notebook with scripts and WebGL enabled.
+Select 10,000, 100,000 or 1,000,000 vertices. Large inline outputs may
+exceed frontend limits. Files remain under `million-output/`.

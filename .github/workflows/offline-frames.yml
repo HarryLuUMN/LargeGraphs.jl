@@ -1,0 +1,53 @@
+name: Offline rendering measurements
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/offline-frames.yml', 'benchmarks/scripts/compare_frames.jl']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        workload: [frames, capacity]
+    env:
+      JULIA_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 1
+      LG_ONLY: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.status()'
+          npm install --no-save @napi-rs/canvas@0.1.97
+          julia --version
+          node -v
+          lscpu | grep 'Model name'
+      - if: matrix.workload == 'frames'
+        run: |
+          node test/offline-raster.cjs
+          julia --startup-file=no --project=. benchmarks/scripts/compare_frames.jl frames | tee julia.jsonl
+          for n in 1000 2500 5000 10000 25000 50000 100000; do
+              node benchmarks/scripts/offline_pan.cjs "frames/$n-"[0-3].html
+          done | tee skia.jsonl
+          test "$(wc -l < julia.jsonl)" -eq 28
+          test "$(wc -l < skia.jsonl)" -eq 28
+      - if: matrix.workload == 'capacity'
+        run: |
+          julia --project=. benchmarks/scripts/stress.jl 1000000 | tee julia.jsonl
+          /usr/bin/time -v node --max-old-space-size=9000 benchmarks/scripts/offline_pan.cjs 10000.html 1000000.html | tee skia.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-${{ matrix.workload }}
+          path: '*.jsonl'

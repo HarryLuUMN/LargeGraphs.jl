@@ -1,0 +1,103 @@
+name: Cross-language fixed-layout rendering
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/cross.yml', 'benchmarks/cross/*.js', 'benchmarks/cross/*.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    env:
+      JULIA_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 1
+      METHODS: LargeGraphs,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork,Previous
+      GRAPHS: '1000 2500 5000 10000 25000 50000 100000 2708 4039'
+      NUMBA_NUM_THREADS: 4
+      ROUNDS: '5'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.7'
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned adapters
+        run: |
+          mkdir frames
+          git show 5c740ef0e8acb9396942b9927aca48ae2f8548eb:assets/offline-viewer.js > frames/before.js
+          echo '{"name":"cross-check","private":true}' > package.json
+          npm install --save-exact --legacy-peer-deps @napi-rs/canvas@0.1.97 @luma.gl/{core,engine,shadertools,webgl}@~9.3.0 playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
+          npx playwright install chromium --only-shell
+          { lscpu | grep -E 'Model name|^CPU\(s\)'; julia --version; node -v; npm ls --depth=0; } | tee frames/versions.txt
+      - name: Shared coordinate arrays
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/asolayman/cora_dataset/master/cora.cites -o cora.txt
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/alyssonmessias/datasets/master/facebook_combined.txt -o facebook.txt
+          test "$(git hash-object cora.txt)" = d971e9d07e5f439864ac216697287faad7eb4406
+          test "$(git hash-object facebook.txt)" = 7b6b827383284f35eb671828b943f10a2fc62020
+          julia --project=. benchmarks/cross/fixtures.jl frames 1000 2500 5000 10000 25000 50000 100000 cora.txt facebook.txt
+          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
+          julia --project=. test/runtests.jl
+          node test/offline-raster.cjs
+          node test/packed.cjs
+          julia --project=. benchmarks/cross/export.jl frames "$ROUNDS" $GRAPHS
+      - name: Compare offline files and Skia pixels
+        run: |
+          node --expose-gc benchmarks/cross/offscreen.cjs frames "$ROUNDS" $GRAPHS
+          node benchmarks/cross/navigation.cjs frames "$ROUNDS" $GRAPHS
+      - name: Interleaved Chromium measurements
+        run: |
+          for n in $GRAPHS; do
+            node benchmarks/cross/browser.cjs frames "$ROUNDS" "$n"
+          done
+      - name: Python raster references
+        if: ${{ !cancelled() && hashFiles('frames/exports.jsonl') != '' }}
+        run: |
+          pip install -q numpy==2.2.6 pandas==2.3.3 datashader==0.18.2 matplotlib==3.10.7 numba==0.61.2
+          pip freeze >> frames/versions.txt
+          python benchmarks/cross/cpu.py frames "$ROUNDS" $GRAPHS
+      - name: R igraph raster reference
+        if: ${{ !cancelled() && hashFiles('frames/exports.jsonl') != '' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -q -y --no-install-recommends r-base-core r-cran-igraph r-cran-ragg
+          Rscript -e 'library(igraph); library(ragg); sessionInfo()' >> frames/versions.txt
+          Rscript benchmarks/cross/cpu.R frames "$ROUNDS" $GRAPHS
+      - name: Validate all replicates
+        run: python benchmarks/cross/validate.py frames
+      - name: One-shot million-node capacity check
+        run: |
+          node examples/million/extract.cjs
+          node benchmarks/cross/capacity.cjs frames
+          sha256sum frames/1000000.* >> frames/inputs.sha256
+          for m in LargeGraphs D3 Sigma3 Sigma4 Cosmos Cytoscape VisNetwork; do
+            METHODS=$m timeout --kill-after=5 180 node benchmarks/cross/browser.cjs frames 0 1000000 || echo "capacity limit $m"
+          done
+      - name: Log raw data
+        if: always()
+        run: |
+          for f in frames/versions.txt frames/inputs.sha256; do if test -f "$f"; then cat "$f"; fi; done
+          shopt -s nullglob
+          for f in frames/*.jsonl; do
+            gzip -cn "$f" | base64 -w 3000 | sed "s|^|data $(basename "$f") |"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross
+          path: |
+            frames/*.txt
+            frames/*.sha256
+            frames/*.jsonl
+            frames/*.png
+            Manifest.toml
+            package-lock.json
