@@ -98,8 +98,8 @@
     hint.style.cssText = "position:absolute;right:12px;bottom:10px;font:600 11px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#334155;background:rgba(255,255,255,0.8);padding:4px 8px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);";
     stage.appendChild(hint);
 
-    const context = canvas.getContext("2d");
-    if (!context) {
+    const screen = canvas.getContext("2d");
+    if (!screen) {
       return null;
     }
 
@@ -115,6 +115,28 @@
     let panX = 0;
     let panY = 0;
     let dragStart = null;
+    let originX = 0;
+    let originY = 0;
+
+    // Keep a bounded border around the viewport for small camera translations.
+    const margin = 128;
+    let context = screen;
+    if (nodes.length + edges.length >= 1000 &&
+        (width + 2 * margin) * (height + 2 * margin) <= 4000000) {
+      const buffer = document.createElement("canvas");
+      buffer.width = width + 2 * margin;
+      buffer.height = height + 2 * margin;
+      context = buffer.getContext("2d") || screen;
+      if (context !== screen) {
+        context.translate(margin, margin);
+      }
+    }
+
+    function present() {
+      screen.clearRect(0, 0, width, height);
+      screen.drawImage(context.canvas, originX - panX + margin, originY - panY + margin,
+        width, height, 0, 0, width, height);
+    }
 
     function project(node) {
       const padding = 36;
@@ -132,9 +154,12 @@
     }
 
     function draw() {
-      context.clearRect(0, 0, width, height);
+      originX = panX;
+      originY = panY;
+      const pad = context === screen ? 0 : margin;
+      context.clearRect(-pad, -pad, width + 2 * pad, height + 2 * pad);
       context.fillStyle = payload.config?.background || "#ffffff";
-      context.fillRect(0, 0, width, height);
+      context.fillRect(-pad, -pad, width + 2 * pad, height + 2 * pad);
 
       context.lineCap = "round";
       for (const edge of edges) {
@@ -170,6 +195,9 @@
           context.fillText(String(node.label), p.x + radius + 4, p.y);
         }
       }
+      if (context !== screen) {
+        present();
+      }
     }
 
     canvas.addEventListener("wheel", function (event) {
@@ -191,12 +219,22 @@
       }
       panX = dragStart.panX + (event.clientX - dragStart.x);
       panY = dragStart.panY + (event.clientY - dragStart.y);
-      draw();
+      if (context !== screen && Math.abs(panX - originX) <= margin && Math.abs(panY - originY) <= margin) {
+        present();
+      } else {
+        draw();
+      }
     });
 
-    canvas.addEventListener("pointerup", function () {
+    function endDrag() {
       dragStart = null;
-    });
+      if (!Number.isInteger(panX - originX) || !Number.isInteger(panY - originY)) {
+        draw();
+      }
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
 
     draw();
     return { redraw: draw };
