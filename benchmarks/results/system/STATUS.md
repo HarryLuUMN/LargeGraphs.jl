@@ -1,10 +1,8 @@
-## Repeat · 2026-12-20T07:56:03-06:00
-
-The last 25k LargeGraphs trial timed out. The next D3 trial stalled before loading its frame. The original record stays in final. A fresh all-system block for this size is being recorded separately.
+## Scale · 2026-12-20T07:56:34-06:00
 
 | Batch | Records |
 |---|---:|
-| repeat-fixed | 80 / 80 |
+| scale-capacity | 14 / 32 |
 
 <!-- followup --># LargeGraphs system benchmark
 
