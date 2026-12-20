@@ -15,10 +15,11 @@ window.trial=async function(n,method){
   const links=()=>Array.from({length:2*n},(_,i)=>({source:ij[2*i],target:ij[2*i+1],colour:"#94a3b8"}));
   const strength=4000/n, distance=100;
   const ticks=12, result={};
-  let engine, draw, positions;
+  let engine, draw, positions, forcePositions;
   if(method==="LargeGraphs"){
     const sim=window.LargeGraphsForce.create(xy,ij,{distance,strength,centerX:600,centerY:400});
     engine=k=>sim.step(k);
+    forcePositions=()=>sim.positions;
     const view=window.LargeGraphsOffline.renderBuffers("g",xy,ij,{
       simulation:{distance,strength,autostart:false,screenCoordinates:true}
     });
@@ -52,23 +53,31 @@ window.trial=async function(n,method){
       colourScale:"d3.scaleOrdinal().range(['#2563eb'])",linkWidth:"function(){return 1}",
       nodesize:true,radiusCalculation:"2.4",opacity:1,opacityNoHover:0,fontSize:0,fontFamily:"sans-serif"}},sim);
     sim.stop();
-    const tick=sim.on("tick"),svg=root.querySelector("svg");
-    draw=()=>{sim.tick();tick();svg.getBBox()};
+    const tick=sim.on("tick");
+    draw=()=>{sim.tick();tick()};
     positions=()=>sim.nodes().flatMap(d=>[d.x,d.y]);
   }
   if(engine){
     engine(3);
     const t=performance.now();
     engine(ticks);result.force=(performance.now()-t)/ticks;
+    result.engineEdge=geometry((forcePositions||positions)()).edge;
   }
   if(draw){
     const canvas=root.querySelector("canvas");
     const ctx=canvas?.getContext("2d");
-    const frame=()=>{draw();return ctx?.getImageData(0,0,W,H).data};
-    const first=frame();
-    let last;
+    draw();
+    const first=ctx?.getImageData(0,0,W,H).data;
+    let last,submitted=0;
     const t=performance.now();
-    for(let i=0;i<ticks;i++)last=frame();
+    for(let i=0;i<ticks;i++){
+      const start=performance.now();
+      draw();
+      submitted+=performance.now()-start;
+      if(ctx)last=ctx.getImageData(0,0,W,H).data;
+      else root.querySelector("svg").getBBox();
+    }
+    result.submit=submitted/ticks;
     result.frame=(performance.now()-t)/ticks;
     if(last){
       let changed=0, ink=0;
@@ -80,13 +89,15 @@ window.trial=async function(n,method){
       Object.assign(result,{changed,ink});
     }else if(root.querySelectorAll("line").length!==2*n)throw Error("missing SVG links");
   }
-  const p=positions();
-  if(p.length!==2*n||!p.every(Number.isFinite))throw Error("invalid positions");
-  let moved=0,len=0;
-  for(let i=0;i<2*n;i+=2)moved+=Math.hypot(xy[i]-p[i],xy[i+1]-p[i+1]);
-  for(let i=0;i<4*n;i+=2){
-    const a=ij[i]*2,b=ij[i+1]*2;len+=Math.hypot(p[a]-p[b],p[a+1]-p[b+1]);
+  return {...result,...geometry(positions())};
+  function geometry(p){
+    if(p.length!==2*n||!p.every(Number.isFinite))throw Error("invalid positions");
+    let moved=0,len=0;
+    for(let i=0;i<2*n;i+=2)moved+=Math.hypot(xy[i]-p[i],xy[i+1]-p[i+1]);
+    for(let i=0;i<4*n;i+=2){
+      const a=ij[i]*2,b=ij[i+1]*2;len+=Math.hypot(p[a]-p[b],p[a+1]-p[b+1]);
+    }
+    if(moved<n)throw Error("static positions");
+    return {displacement:moved/n,edge:len/(2*n)};
   }
-  if(moved<n)throw Error("static positions");
-  return {...result,displacement:moved/n,edge:len/(2*n)};
 };
