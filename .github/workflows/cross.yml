@@ -29,9 +29,8 @@ jobs:
         run: |
           mkdir frames
           git show 5c740ef0e8acb9396942b9927aca48ae2f8548eb:assets/offline-viewer.js > frames/before.js
-          npm view sigma version
-          npm view @cosmos.gl/graph version
-          npm install --no-save --legacy-peer-deps playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
+          echo '{"name":"cross-check","private":true}' > package.json
+          npm install --save-exact --legacy-peer-deps @luma.gl/{core,engine,shadertools,webgl}@~9.3.0 playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
           npx playwright install chromium --only-shell
           { lscpu | grep -E 'Model name|^CPU\(s\)'; julia --version; node -v; npm ls --depth=0; } | tee frames/versions.txt
       - name: Shared coordinate arrays
@@ -51,3 +50,4 @@ jobs:
             frames/*.jsonl
             frames/*.png
             Manifest.toml
+            package-lock.json
