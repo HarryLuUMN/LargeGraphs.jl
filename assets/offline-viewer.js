@@ -221,14 +221,28 @@
     const {width:w,height:h}=canvas;
     const {cx,cy,fit,radius,background,nodeColor,edgeColor}=style;
     const points=new Float32Array(xy.length);
-    let cache,detail;
+    let cache, detail, layer, triedGL=false;
+    function prepareDetail(){
+      triedGL=true;
+      if(typeof WebGL2RenderingContext==="undefined")return;
+      const target=document.createElement("canvas");
+      target.width=w;target.height=h;
+      try{detail=graphGL(target,xy,links,style)}catch(_){detail=null}
+      if(!detail)return;
+      layer=target;
+      target.addEventListener("webglcontextlost",()=>{detail=layer=null});
+    }
     function paint(zoom,x,y) {
-      // Deep zoom magnifies the coverage difference between Canvas strokes
-      // and the reference kernel. Use the clipped, subpixel rasterizer there.
-      if(zoom>=2 && w*h<=4000000 && Math.max(w,h)<=4096 && kernel()){
-        if(!detail)detail=wasmCanvas(ctx,kernel(),xy,links,style,null,radius/2.4);
-        detail.paint(zoom,x,y);
-        return;
+      // Magnified strokes need subpixel coverage. Allocate the detail
+      // renderer only on demand and retain the original pointer surface.
+      if(zoom>=2 && w*h<=4000000 && Math.max(w,h)<=4096){
+        if(!triedGL)prepareDetail();
+        if(!detail && kernel())detail=wasmCanvas(ctx,kernel(),xy,links,style,null,radius/2.4);
+        if(detail){
+          detail.paint(zoom,x,y,null,true);
+          if(layer)ctx.drawImage(layer,0,0);
+          return;
+        }
       }
       const scale=zoom*fit;
       for(let i=0;i<xy.length;i+=2){
