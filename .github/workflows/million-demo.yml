@@ -1,0 +1,81 @@
+name: Million-vertex Makie demo
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/million-demo.yml', 'examples/million/makie.jl', 'examples/million/capture.cjs', 'examples/million/extract.cjs']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    env:
+      JULIA_NUM_THREADS: 4
+      JULIA_NUM_PRECOMPILE_TASKS: 4
+      OPENBLAS_NUM_THREADS: 1
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      LIBGL_ALWAYS_SOFTWARE: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.7'
+      - name: Reconstruct demo coordinates and edges
+        run: |
+          mkdir frames
+          cp examples/million/million.html frames/
+          node examples/million/extract.cjs
+          sha256sum xy.bin edges.bin
+          lscpu | grep 'Model name'
+      - name: Install graphics dependencies
+        run: |
+          npm install --no-save @napi-rs/canvas@0.1.97 playwright@1.66.1
+          npm ls --depth=0 | tee -a versions.txt
+          npx playwright install chromium --only-shell
+          node test/offline-raster.cjs
+          julia --project=benchmarks -e '
+            using Pkg
+            Pkg.instantiate(;allow_autoprecomp=false)
+            Pkg.add([PackageSpec(name=k, version=v) for (k,v) in
+              [("CairoMakie","0.13.10"),("GraphMakie","0.5.14"),("GLMakie","0.11.11"),
+               ("WGLMakie","0.11.10"),("Bonito","4.2.0")]])
+            Pkg.status()' | tee -a versions.txt
+      - uses: actions/cache/restore@v4
+        id: compiled
+        with:
+          path: ~/.julia/compiled
+          key: paired-v1-${{ runner.os }}-${{ hashFiles('benchmarks/Manifest.toml') }}
+      - name: Compile the shared Julia environment
+        run: xvfb-run -a julia --project=benchmarks -e 'using Pkg; Pkg.precompile(["CairoMakie","GraphMakie","GLMakie","WGLMakie","Bonito","LargeGraphs"]); using GraphMakie, CairoMakie, GLMakie, WGLMakie, Bonito, LargeGraphs'
+      - uses: actions/cache/save@v4
+        if: steps.compiled.outputs.cache-hit != 'true'
+        with:
+          path: ~/.julia/compiled
+          key: ${{ steps.compiled.outputs.cache-primary-key }}
+      - name: Render GraphMakie with GLMakie
+        run: |
+          xvfb-run -a julia --project=benchmarks examples/million/makie.jl GLMakie
+          node examples/million/capture.cjs gl
+          base64 -w 3000 frames/gl.jpg | sed 's/^/gl-preview /'
+      - name: Export GraphMakie with WGLMakie
+        run: xvfb-run -a julia --project=benchmarks examples/million/makie.jl WGLMakie
+      - name: Check both interactive pages in Chromium
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory frames >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node examples/million/capture.cjs million
+          node examples/million/capture.cjs makie
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: million-graph
+          path: |
+            frames/*.html
+            frames/*.png
+            versions.txt

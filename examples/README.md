@@ -124,3 +124,13 @@ topology to keep the file small, and skips offscreen communities on zoom.
 The benchmark uses a different graph and the standard viewer.
 
 Rebuild from the repository root with `julia --project=. examples/million/build.jl`.
+
+### Same data in GraphMakie
+
+The [Makie demo job](../.github/workflows/million-demo.yml) reconstructs
+the exact coordinates and edge list from the offline example, checks graph
+counts, and renders with GLMakie and WGLMakie. The artifact includes the
+two standalone browser pages and the rendered frames. Serve the extracted
+directory locally and open `makie.html` for WGLMakie or `million.html` for
+the custom LargeGraphs demo. This is a single demonstration with different
+styles and storage formats, separate from the repeated frame benchmarks.
