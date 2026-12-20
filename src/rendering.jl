@@ -216,6 +216,7 @@ function _runtime_asset(runtime::Symbol)
             runtime === :sigma ? "sigma-viewer.js" :
             runtime === :webgpu ? "webgpu-viewer.js" :
             runtime === :offline_canvas ? "offline-viewer.js" :
+            runtime === :offline_force ? "force-viewer.js" :
             error("Unsupported HTML runtime: $(runtime)")
         read(joinpath(pkgdir(@__MODULE__), "assets", filename), String)
     end

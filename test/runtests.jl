@@ -676,6 +676,10 @@ end
     g = path_graph(3)
     pos = [(1.0,0.0),(2.0,3.0),(3.0,0.0)]
     view = packed_graph(g, pos; colors=["#112233","#abcdEF","#001122"])
+    live = packed_graph(g, pos; simulation=true)
+    @test live.simulation && !view.simulation
+    @test occursin("const force64", repr(MIME"text/html"(),live))
+    @test !occursin("const force64", repr(MIME"text/html"(),view))
     @test view.xy == Float32[1,0,2,3,3,0]
     @test view.links == UInt32[0,1,1,2]
     @test view.colors == UInt32[0x112233,0xabcdef,0x001122]

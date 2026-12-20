@@ -287,7 +287,17 @@
       for(let i=0;i<n;i++)target[i]=rgba(colors[i]);
     }
     atlas(tiles,tile,radius);
-    let zoom=1, panX=0, panY=0, originX=0, originY=0, left, top, image, drag;
+    let zoom=1, panX=0, panY=0, originX=0, originY=0, left, top, image, drag, motion;
+    if(options.simulation){
+      if(!window.LargeGraphsForce)throw new Error("Load force-viewer.js before enabling simulation");
+      const start=new Float32Array(xy.length);
+      if(options.simulation.screenCoordinates)start.set(xy);
+      else for(let i=0;i<xy.length;i+=2){
+        start[i]=width/2+(xy[i]-cx)*fit;
+        start[i+1]=height/2+(cy-xy[i+1])*fit;
+      }
+      motion=window.LargeGraphsForce.attach(canvas,start,links,()=>[zoom,panX,panY],draw,options.simulation);
+    }
     function present() {
       ctx.fillStyle=background;
       ctx.fillRect(0,0,width,height);
@@ -296,13 +306,28 @@
     function draw() {
       originX=panX; originY=panY;
       const scale=fit*zoom, x0=width/2+panX, y0=height/2+panY;
-      const rx=sx*scale/2+8, ry=sy*scale/2+8;
-      left=Math.max(-margin,Math.floor(x0-rx));
-      top=Math.max(-margin,Math.floor(y0-ry));
-      const w=Math.min(width+margin,Math.ceil(x0+rx))-left;
-      const h=Math.min(height+margin,Math.ceil(y0+ry))-top;
+      let x1=x0-sx*scale/2, x2=x0+sx*scale/2, y1=y0-sy*scale/2, y2=y0+sy*scale/2;
+      if(motion){
+        x1=y1=Infinity;x2=y2=-Infinity;
+        const p=motion.positions;
+        for(let i=0;i<p.length;i+=2){
+          const x=(p[i]-width/2)*zoom+x0, y=(p[i+1]-height/2)*zoom+y0;
+          x1=Math.min(x,x1);x2=Math.max(x,x2);
+          y1=Math.min(y,y1);y2=Math.max(y,y2);
+          projected[i]=x;projected[i+1]=y;
+        }
+      }
+      left=Math.max(-margin,Math.floor(x1-8));
+      top=Math.max(-margin,Math.floor(y1-8));
+      const w=Math.min(width+margin,Math.ceil(x2+8))-left;
+      const h=Math.min(height+margin,Math.ceil(y2+8))-top;
       if (w<=0 || h<=0) {image=null;present();return;}
-      for(let i=0;i<xy.length;i+=2){
+      if(motion){
+        for(let i=0;i<projected.length;i+=2){
+          projected[i]-=left;
+          projected[i+1]-=top;
+        }
+      }else for(let i=0;i<xy.length;i+=2){
         projected[i]=(xy[i]-cx)*scale+x0-left;
         projected[i+1]=(cy-xy[i+1])*scale+y0-top;
       }
@@ -329,15 +354,17 @@
     },{passive:false});
     canvas.addEventListener("pointerdown",e=>{
       canvas.setPointerCapture(e.pointerId);
-      drag=[e.clientX-panX,e.clientY-panY];
+      drag=motion?.grab(e) ? null : [e.clientX-panX,e.clientY-panY];
     });
     canvas.addEventListener("pointermove",e=>{
-      if(drag)setCamera(zoom,e.clientX-drag[0],e.clientY-drag[1]);
+      if(!motion?.move(e) && drag)setCamera(zoom,e.clientX-drag[0],e.clientY-drag[1]);
     });
-    canvas.addEventListener("pointerup",()=>{drag=null});
-    canvas.addEventListener("pointercancel",()=>{drag=null});
+    function release(){drag=null;motion?.release()}
+    canvas.addEventListener("pointerup",release);
+    canvas.addEventListener("pointercancel",release);
+    canvas.addEventListener("lostpointercapture",release);
     draw();
-    return {redraw:draw,setCamera};
+    return {redraw:draw,setCamera,motion};
   }
 
   function render(rootId, supplied, fallback = false) {

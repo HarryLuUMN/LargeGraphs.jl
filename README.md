@@ -619,3 +619,24 @@ an exported graph. JS hosts can call
 Float32 coordinates, zero-based Uint32 endpoint pairs and a host containing
 a sized `.large-graphs-jl-stage`. Keep coordinates immutable for the view's
 lifetime. The fast camera accepts `setCamera(zoom, dx, dy)` in screen pixels.
+
+### Live force layout
+
+The experimental `packed_graph(g, xy; simulation=true)` view uses the supplied
+positions as a starting point. It runs a browser-side spring simulation with
+velocity damping, multilevel grid repulsion and centering. Drag a node to pin
+it temporarily. Releasing it lets the layout settle. Drag empty space to pan
+and use the wheel to zoom. Positions stay in the browser. No Julia server is
+needed after export. See the last cell in [PackedGraphs.ipynb](examples/PackedGraphs.ipynb).
+
+The live mode needs WebAssembly and a supported canvas size (each side
+73–4096 CSS pixels and at most four million pixels in total). Otherwise
+the view supports static pan and zoom. The default stays fixed. Live
+positions are approximate and may differ from D3 or the Julia SFDP solver.
+Rebuild its separate module with `sh assets/raster/build-force.sh`.
+
+JS hosts loading both viewer scripts can set `simulation: {autostart: false}`
+in `renderBuffers`, then call `view.motion.tick(k)`, `start()`, `stop()`
+or `restart()`. Set `simulation.screenCoordinates` to true for input in
+top-left-origin canvas pixels. Other options include `distance` (100 px)
+and repulsion `strength` (4000 divided by vertex count).
