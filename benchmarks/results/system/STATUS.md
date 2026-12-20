@@ -1,6 +1,6 @@
 # LargeGraphs system benchmark
 
-**Running · 416 of 1,160 planned records** · 2026-12-20T07:38:02-06:00
+**Running · 424 of 1,160 planned records** · 2026-12-20T07:38:56-06:00
 
 [Baseline](base) frozen in `7d14fdd` · [Candidate](pilot) in `c5effc7` · [Current raw JSONL](final) · [Protocol](../../system/README.md)
 
@@ -9,7 +9,7 @@ Files under `final/` remain provisional until the SHA256 manifest is published.
 
 | Track | Recorded | Passed | Invalid or skipped |
 |---|---:|---:|---:|
-| fixed | 416 / 480 | 414 | 2 |
+| fixed | 424 / 480 | 421 | 3 |
 | pipeline | 0 / 240 | 0 | 0 |
 | live | 0 / 48 | 0 | 0 |
 | capacity | 0 / 8 | 0 | 0 |
