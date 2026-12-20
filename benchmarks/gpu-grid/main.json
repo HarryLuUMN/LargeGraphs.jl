@@ -1,0 +1,91 @@
+{
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "trials": [
+    {
+      "name": "pkustk13",
+      "arcs": 6616827,
+      "loops": 94893,
+      "sha256": "44abfe00bfac3ba1e1dceea7941071148c9535fa943292ccb9ddfbbe89f28add",
+      "n": 94893,
+      "G": 256,
+      "wide": 1,
+      "steps": 1000,
+      "seed": 42,
+      "ms": 0.5335999999046326,
+      "replay": 6.325975677766652e-8,
+      "relativeL2": 0.003921362550850522,
+      "meanEdge": 0.025875507517053364,
+      "meanMove": 0.00011117839014949311
+    },
+    {
+      "name": "pkustk13",
+      "arcs": 6616827,
+      "loops": 94893,
+      "sha256": "44abfe00bfac3ba1e1dceea7941071148c9535fa943292ccb9ddfbbe89f28add",
+      "n": 94893,
+      "G": 256,
+      "wide": 1,
+      "steps": 1000,
+      "seed": 43,
+      "ms": 0.5435999999046326,
+      "replay": 6.101850215410025e-8,
+      "relativeL2": 0.0033986178404976654,
+      "meanEdge": 0.024296150907178935,
+      "meanMove": 0.00011117825163984569
+    },
+    {
+      "name": "pkustk13",
+      "arcs": 6616827,
+      "loops": 94893,
+      "sha256": "44abfe00bfac3ba1e1dceea7941071148c9535fa943292ccb9ddfbbe89f28add",
+      "n": 94893,
+      "G": 256,
+      "wide": 1,
+      "steps": 1000,
+      "seed": 44,
+      "ms": 0.5322999999523162,
+      "replay": 5.7547628843970024e-8,
+      "relativeL2": 0.0052478799092217235,
+      "meanEdge": 0.02531902212738677,
+      "meanMove": 0.00011117839411567892
+    },
+    {
+      "name": "pkustk13",
+      "arcs": 6616827,
+      "loops": 94893,
+      "sha256": "44abfe00bfac3ba1e1dceea7941071148c9535fa943292ccb9ddfbbe89f28add",
+      "n": 94893,
+      "G": 256,
+      "wide": 1,
+      "steps": 1000,
+      "seed": 45,
+      "ms": 0.5341000000238418,
+      "replay": 5.8164589139588975e-8,
+      "relativeL2": 0.0060867183084056115,
+      "meanEdge": 0.025757964960852264,
+      "meanMove": 0.00011117834756643647
+    },
+    {
+      "name": "pkustk13",
+      "arcs": 6616827,
+      "loops": 94893,
+      "sha256": "44abfe00bfac3ba1e1dceea7941071148c9535fa943292ccb9ddfbbe89f28add",
+      "n": 94893,
+      "G": 256,
+      "wide": 1,
+      "steps": 1000,
+      "seed": 46,
+      "ms": 0.54,
+      "replay": 6.206751512777292e-8,
+      "relativeL2": 0.004305965215519172,
+      "meanEdge": 0.02513977050731785,
+      "meanMove": 0.00011117845105993007
+    }
+  ],
+  "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "isFallbackAdapter": false
+  }
+}
