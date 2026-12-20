@@ -1,5 +1,6 @@
 (function () {
-  if (window.LargeGraphsOffline) {
+  const kernel64 = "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";
+  if (window.LargeGraphsOffline?.renderPacked) {
     return;
   }
 
@@ -109,6 +110,10 @@
     if (nodes.length < 2048 || size > 2 ||
         !nodes.every(n => (n.color || "#2563eb") === color &&
           (Number(n.size) || 1) === size && !(labels && n.label))) return null;
+    return {...circleTiles(size), color:rgb(color)};
+  }
+
+  function circleTiles(size) {
     const radius = clamp(size * 2.4, 2, 14);
     const half = Math.ceil(radius) + 1;
     const tile = half * 2;
@@ -124,7 +129,7 @@
       }
     }
     const src = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    return {color: rgb(color), src, stride: canvas.width, tile, half};
+    return {src, stride: canvas.width, tile, half};
   }
 
   function stampMarkers(atlas, mask, width, height, points, dx, dy) {
@@ -208,7 +213,139 @@
     };
   }
 
-  function render(rootId) {
+  let compiled;
+  function kernel() {
+    if (compiled !== undefined) return compiled;
+    try {
+      const bytes = Uint8Array.from(atob(kernel64), c => c.charCodeAt(0));
+      compiled = new WebAssembly.Module(bytes);
+    } catch (_) {
+      // Some notebook CSPs prohibit Wasm. Keep the JS rasterizer available.
+      compiled = null;
+    }
+    return compiled;
+  }
+
+  // Public input uses interleaved Float32 coordinates, zero-based Uint32
+  // endpoint pairs and optional per-vertex 0xRRGGBB colors.
+  function renderBuffers(rootId, xy, links, options = {}) {
+    if (!(xy instanceof Float32Array) || !(links instanceof Uint32Array) ||
+        !xy.length || xy.length % 2 || links.length % 2) throw new TypeError("Expected coordinate and index pairs");
+    const n = xy.length / 2;
+    const {colors, size = 1, background = "#ffffff", nodeColor = "#2563eb",
+           edgeColor = "#94a3b8"} = options;
+    if (colors && (!(colors instanceof Uint32Array) || colors.length !== n)) throw new RangeError("Invalid colors");
+    for (const c of [background, nodeColor, edgeColor]) if (rgb(c) === null) throw new TypeError("Expected #RRGGBB");
+    if (!Number.isFinite(size) || size <= 0 || size > 2) throw new RangeError("Expected 0 < size <= 2");
+    const root = document.getElementById(rootId);
+    const stage = root && root.querySelector(".large-graphs-jl-stage");
+    if (!stage) return null;
+    const width = Math.max(1, Math.round(stage.clientWidth || stage.getBoundingClientRect().width || 1));
+    const height = Math.max(1, Math.round(stage.clientHeight || stage.getBoundingClientRect().height || 1));
+    let xmin=Infinity, xmax=-Infinity, ymin=Infinity, ymax=-Infinity;
+    for (let i=0; i<xy.length; i+=2) {
+      xmin=Math.min(xmin,xy[i]); xmax=Math.max(xmax,xy[i]);
+      ymin=Math.min(ymin,xy[i+1]); ymax=Math.max(ymax,xy[i+1]);
+    }
+    if (![xmin,xmax,ymin,ymax].every(Number.isFinite)) throw new RangeError("Nonfinite coordinate");
+    for (let i=0; i<links.length; i++) if (links[i]>=n) throw new RangeError("Invalid endpoint");
+    const module = kernel();
+    if (!module || width*height>4000000 || Math.max(width,height)>4096 || Math.min(width,height)<=72) {
+      const hex = c => "#" + (c&0xffffff).toString(16).padStart(6,"0");
+      const nodes = Array.from({length:n}, (_,i)=>({id:i,x:xy[2*i],y:xy[2*i+1],size,
+        color:colors ? hex(colors[i]) : nodeColor}));
+      const edges = Array.from({length:links.length/2}, (_,i)=>({source:links[2*i],target:links[2*i+1],color:edgeColor}));
+      return render(rootId, {nodes,edges,config:{background}}, true);
+    }
+    const sx=xmax-xmin<1e-9 ? 2 : xmax-xmin, sy=ymax-ymin<1e-9 ? 2 : ymax-ymin;
+    const cx=(xmin+xmax)/2, cy=(ymin+ymax)/2, fit=Math.min((width-72)/sx,(height-72)/sy);
+    const canvas=document.createElement("canvas");
+    canvas.width=width; canvas.height=height;
+    canvas.style.cssText="width:100%;height:100%;touch-action:none;display:block";
+    const ctx=canvas.getContext("2d",{alpha:false});
+    if (!ctx) return null;
+    stage.innerHTML="";
+    stage.appendChild(canvas);
+
+    const rgba = c => (0xff000000 | (c&255)<<16 | (c&65280) | (c>>>16)&255) >>> 0;
+    const bg=rgba(rgb(background)), fg=rgba(rgb(edgeColor)), ink=rgba(rgb(nodeColor));
+    const {memory, paint, __heap_base} = new WebAssembly.Instance(module).exports;
+    const {src, stride, tile} = circleTiles(size);
+    const points=__heap_base.value, indices=points+xy.byteLength, colorStart=indices+links.byteLength;
+    const tiles=colorStart+(colors ? colors.byteLength : 0), mask=tiles+tile*tile*256;
+    const margin=128, area=(width+2*margin)*(height+2*margin);
+    const out=mask+area+(4-area%4)%4;
+    const needed=out+4*area;
+    if (needed>0x7fffffff) throw new RangeError("Scene exceeds 2 GiB");
+    if (needed>memory.buffer.byteLength) memory.grow(Math.ceil((needed-memory.buffer.byteLength)/65536));
+    const buffer=memory.buffer;
+    const projected=new Float32Array(buffer,points,xy.length);
+    new Uint32Array(buffer,indices,links.length).set(links);
+    if(colors){
+      const target=new Uint32Array(buffer,colorStart,n);
+      for(let i=0;i<n;i++)target[i]=rgba(colors[i]);
+    }
+    const masks=new Uint8Array(buffer,tiles,tile*tile*256);
+    let pos=0;
+    for(let t=0;t<256;t++){
+      const start=((t>>4)*stride+(t&15))*tile;
+      for(let j=0;j<tile;j++)for(let i=0;i<tile;i++)masks[pos++]=src[4*(start+j*stride+i)+3];
+    }
+
+    let zoom=1, panX=0, panY=0, originX=0, originY=0, left, top, image, drag;
+    function present() {
+      ctx.fillStyle=background;
+      ctx.fillRect(0,0,width,height);
+      if(image)ctx.putImageData(image,left+panX-originX,top+panY-originY);
+    }
+    function draw() {
+      originX=panX; originY=panY;
+      const scale=fit*zoom, x0=width/2+panX, y0=height/2+panY;
+      const rx=sx*scale/2+8, ry=sy*scale/2+8;
+      left=Math.max(-margin,Math.floor(x0-rx));
+      top=Math.max(-margin,Math.floor(y0-ry));
+      const w=Math.min(width+margin,Math.ceil(x0+rx))-left;
+      const h=Math.min(height+margin,Math.ceil(y0+ry))-top;
+      if (w<=0 || h<=0) {image=null;present();return;}
+      for(let i=0;i<xy.length;i+=2){
+        projected[i]=(xy[i]-cx)*scale+x0-left;
+        projected[i+1]=(cy-xy[i+1])*scale+y0-top;
+      }
+      paint(points,n,indices,links.length/2,mask,out,w,h,bg,fg,ink,colors?colorStart:0,tiles,tile);
+      const pixels=new Uint8ClampedArray(buffer,out,4*w*h);
+      if(typeof ImageData!=="undefined") image=new ImageData(pixels,w,h);
+      else {
+        if(!image || image.width!==w || image.height!==h)image=ctx.createImageData(w,h);
+        image.data.set(pixels);
+      }
+      present();
+    }
+    function setCamera(k,x,y){
+      if(![k,x,y].every(Number.isFinite))throw new RangeError("Invalid camera");
+      const prev=zoom;
+      zoom=clamp(k,.25,8);panX=x;panY=y;
+      if(prev===zoom && Number.isInteger(x-originX) && Number.isInteger(y-originY) &&
+         Math.abs(x-originX)<=margin && Math.abs(y-originY)<=margin)present();
+      else draw();
+    }
+    canvas.addEventListener("wheel",e=>{
+      e.preventDefault();
+      setCamera(zoom*(e.deltaY>0?.92:1.08),panX,panY);
+    },{passive:false});
+    canvas.addEventListener("pointerdown",e=>{
+      canvas.setPointerCapture(e.pointerId);
+      drag=[e.clientX-panX,e.clientY-panY];
+    });
+    canvas.addEventListener("pointermove",e=>{
+      if(drag)setCamera(zoom,e.clientX-drag[0],e.clientY-drag[1]);
+    });
+    canvas.addEventListener("pointerup",()=>{drag=null});
+    canvas.addEventListener("pointercancel",()=>{drag=null});
+    draw();
+    return {redraw:draw,setCamera};
+  }
+
+  function render(rootId, supplied, fallback = false) {
     const root = document.getElementById(rootId);
     if (!root) {
       return null;
@@ -219,7 +356,7 @@
       return null;
     }
 
-    const payload = parsePayload(root);
+    const payload = supplied || parsePayload(root);
     if (!payload) {
       stage.textContent = "Unable to parse graph payload";
       return null;
@@ -264,6 +401,21 @@
     edges.length = count;
     const endpoints = indices.subarray(0, 2 * count);
 
+    if (!fallback && nodes.length && edges.length>=512 && kernel()) {
+      const size=Number(nodes[0].size)||1, edgeColor=edges[0].color||"#94a3b8";
+      const background=payload.config.background||"#ffffff";
+      if (size>0 && size<=2 && rgb(background)!==null && rgb(edgeColor)!==null &&
+          nodes.every(n=>(Number(n.size)||1)===size && (!n.label || payload.config.labelDensity===0) &&
+            rgb(n.color||"#2563eb")!==null && Number.isFinite(Math.fround(n.x)) && Number.isFinite(Math.fround(n.y))) &&
+          edges.every(e=>(Number(e.size)||1)===1 && (e.color||"#94a3b8")===edgeColor)) {
+        const xy=new Float32Array(2*nodes.length), colors=new Uint32Array(nodes.length);
+        for(let i=0;i<nodes.length;i++){
+          xy[2*i]=nodes[i].x; xy[2*i+1]=nodes[i].y;
+          colors[i]=rgb(nodes[i].color||"#2563eb");
+        }
+        return renderBuffers(rootId,xy,endpoints,{colors,size,edgeColor,background});
+      }
+    }
     const baseBounds = boundsFromNodes(nodes);
     let zoom = 1;
     let panX = 0;
@@ -411,5 +563,26 @@
     return { redraw: draw };
   }
 
-  window.LargeGraphsOffline = { render };
+  function renderPacked(rootId) {
+    const data=JSON.parse(document.getElementById(rootId+"-payload").textContent);
+    function unpack(str, Type) {
+      let bytes;
+      if (Uint8Array.fromBase64) bytes=Uint8Array.fromBase64(str);
+      else {
+        const raw=atob(str);
+        bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+      }
+      if(new Uint8Array(new Uint32Array([1]).buffer)[0]!==1){
+        const view=new DataView(bytes.buffer);
+        for(let i=0;i<bytes.length;i+=4)view.setUint32(i,view.getUint32(i,true),false);
+      }
+      return new Type(bytes.buffer);
+    }
+    return renderBuffers(rootId,unpack(data.xy,Float32Array),unpack(data.links,Uint32Array),{
+      ...data,colors:data.colors && unpack(data.colors,Uint32Array)
+    });
+  }
+
+  window.LargeGraphsOffline = { render, renderBuffers, renderPacked };
 })();

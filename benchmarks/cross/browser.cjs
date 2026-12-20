@@ -10,6 +10,7 @@ const viewer=fs.readFileSync("assets/offline-viewer.js","utf8");
 const previous=fs.readFileSync(path.join(out,"before.js"),"utf8");
 async function trial(browser,n,method,xy,ij,i){
   const p=await browser.newPage({viewport:{width:1200,height:800},deviceScaleFactor:1});
+  const guard=setTimeout(()=>{console.log("watchdog",method,n,i);void p.close().catch(()=>{})},45000);
   try{
     if(!i)p.on("console",msg=>{if(msg.type()==="error")console.log(method,msg.text().slice(0,200))});
     p.on("pageerror",e=>console.log("exception",method,String(e).slice(0,160)));
@@ -21,7 +22,7 @@ async function trial(browser,n,method,xy,ij,i){
     }
     if(method==="LargeGraphs")await p.addScriptTag({content:viewer});
     const res=await p.evaluate(async ([method,a,b])=>{
-      const data=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+      const data=s=>Uint8Array.fromBase64(s).buffer;
       const xy=new Float32Array(data(a)), ij=new Uint32Array(data(b));
       if(method!=="Previous" && method!=="LargeGraphs") document.getElementById("plot").replaceChildren();
       return Promise.race([window.measure(method,xy,ij),
@@ -30,7 +31,7 @@ async function trial(browser,n,method,xy,ij,i){
     if(!i)fs.writeFileSync(path.join(out,n+"-"+method+".png"),
       Buffer.from((await p.evaluate(()=>window.snapshot)).split(",")[1],"base64"));
     return res;
-  }finally{await p.close()}
+  }finally{clearTimeout(guard);await p.close()}
 }
 (async()=>{
   const browser=await chromium.launch({args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
@@ -44,6 +45,7 @@ async function trial(browser,n,method,xy,ij,i){
         for(let j=0;j<methods.length;j++){
           const method=methods[(i+j)%methods.length];
           if(failed.has(method))continue;
+          console.log("start",n,method,i);
           let row={method,n:Number(n),m:edges.length/8,i,j};
           try{
             Object.assign(row,await trial(browser,n,method,xy,ij,i));

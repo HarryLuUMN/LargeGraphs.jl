@@ -9,11 +9,11 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 14
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
-      METHODS: Previous,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork
+      METHODS: LargeGraphs,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork,Previous
       GRAPHS: '1000 10000'
       ROUNDS: '1'
     steps:
@@ -39,7 +39,10 @@ jobs:
           julia --project=. benchmarks/cross/fixtures.jl frames $GRAPHS
           sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
       - name: Compare browser renderers
-        run: node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS
+        run: |
+          for m in ${METHODS//,/ }; do
+            METHODS=$m timeout --kill-after=5 35 node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS || echo "adapter timeout $m"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

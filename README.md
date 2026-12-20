@@ -589,3 +589,33 @@ Source pages:
 - `examples/demo_webgpu_runtime.ipynb`: experimental WebGPU runtime demo.
 - `examples/demo_large_graph.jl`: script demo with standalone export.
 - `test/runtests.jl`: package tests.
+
+### Packed offline rendering
+
+For a graph with known coordinates, `packed_graph` avoids one JSON object per
+node and edge. It returns an HTML-displayable view for Julia notebooks and
+standalone exports. See [PackedGraphs.ipynb](examples/PackedGraphs.ipynb).
+
+```julia
+using Graphs, LargeGraphs
+g = cycle_graph(1000)
+xy = [(cospi(2i/nv(g)), sinpi(2i/nv(g))) for i in vertices(g)]
+view = packed_graph(g, xy; node_color="#2563eb")
+savehtml("cycle.html", view)
+```
+
+This experimental path supports pan, zoom, one marker size in (0,2], optional
+per-node `colors` (hex RGB), one edge color and one-pixel straight lines.
+It embeds Float32 coordinates, UInt32 endpoints and the renderer. It omits
+labels, arrows, original IDs and arbitrary metadata. Use the standard graph
+format for these. Layout is separate. The standard offline viewer also uses
+the new raster kernel for compatible styles. JS rendering is retained for
+other styles and for environments that block WebAssembly.
+
+Rebuild the embedded kernel with LLVM clang and wasm-ld on PATH using
+`sh assets/raster/build.sh`. No compiler, server or CDN is needed to view
+an exported graph. JS hosts can call
+`LargeGraphsOffline.renderBuffers(rootId, xy, links, options)` with interleaved
+Float32 coordinates, zero-based Uint32 endpoint pairs and a host containing
+a sized `.large-graphs-jl-stage`. Keep coordinates immutable for the view's
+lifetime. The fast camera accepts `setCamera(zoom, dx, dy)` in screen pixels.
