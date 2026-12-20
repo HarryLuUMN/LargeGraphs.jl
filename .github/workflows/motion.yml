@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SIZES: '1000'
+      SIZES: '100 1000'
       ROUNDS: '1'
-      METHODS: 'D3,Moonforce,Lightgraph,networkD3'
+      METHODS: 'LargeGraphs,D3,Moonforce,Lightgraph,networkD3'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +41,17 @@ jobs:
           { lscpu | grep -E 'Model name|^CPU\(s\)'; node -v; moon version; npm ls --depth=0; sha256sum live/*; } | tee live/environment.txt
       - name: Timed force and frame trials
         run: node benchmarks/motion/run.cjs
+      - uses: actions/setup-python@v5
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.12'
+      - name: ForceAtlas2 CPU reference
+        if: ${{ !cancelled() }}
+        run: |
+          pip install -q numpy==2.2.6 scipy==1.15.3 cython setuptools wheel tqdm
+          pip install --no-build-isolation 'git+https://github.com/bhargavchippada/forceatlas2.git@2b72f7616c970a28fd63875d8c1b2c2d4ad2722f'
+          pip freeze >> live/environment.txt
+          OPENBLAS_NUM_THREADS=1 python benchmarks/motion/fa.py
       - name: Log data
         if: always()
         run: |

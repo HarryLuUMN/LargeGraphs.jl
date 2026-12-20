@@ -26,6 +26,24 @@ async function run(browser,n,method,i){
     await page.addScriptTag({path:"benchmarks/motion/trial.js"});
     const result=await page.evaluate(args=>window.trial(...args),[n,method]);
     if(!i&&result.frame)await page.screenshot({path:"live/"+method+n+".png"});
+    if(!i && method==="LargeGraphs"){
+      const [x,y]=await page.evaluate(()=>{
+        const p=window.liveView.motion.positions;
+        for(let i=0;i<p.length;i+=2)if(p[i]>50&&p[i]<1120&&p[i+1]>50&&p[i+1]<720)return [p[i],p[i+1]];
+        throw Error("no visible node to drag");
+      });
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await page.mouse.move(x+36,y+16,{steps:3});
+      const pinned=await page.evaluate(([x,y])=>{
+        const p=window.liveView.motion.positions;
+        for(let i=0;i<p.length;i+=2)if(Math.hypot(p[i]-x,p[i+1]-y)<2)return true;
+        return false;
+      },[x+36,y+16]);
+      await page.mouse.up();
+      if(!pinned)throw Error("drag did not pin a node");
+      result.drag=pinned;
+    }
     return result;
   }finally{await page.close()}
 }

@@ -16,7 +16,16 @@ window.trial=async function(n,method){
   const strength=4000/n, distance=100;
   const ticks=12, result={};
   let engine, draw, positions;
-  if(method==="D3"){
+  if(method==="LargeGraphs"){
+    const sim=window.LargeGraphsForce.create(xy,ij,{distance,strength,centerX:600,centerY:400});
+    engine=k=>sim.step(k);
+    const view=window.LargeGraphsOffline.renderBuffers("g",xy,ij,{
+      simulation:{distance,strength,autostart:false,screenCoordinates:true}
+    });
+    draw=()=>view.motion.tick();
+    positions=()=>view.motion.positions;
+    window.liveView=view;
+  }else if(method==="D3"){
     const data=nodes();
     const g=d3.forceSimulation(data).stop().force("link",d3.forceLink(links()).distance(distance))
       .force("charge",d3.forceManyBody().strength(-strength)).force("center",d3.forceCenter(600,400));
