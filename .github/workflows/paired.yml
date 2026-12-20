@@ -1,0 +1,94 @@
+name: Paired first-frame measurements
+on:
+  push:
+    branches: [perf/interactive-layout]
+    paths: ['.github/workflows/paired.yml', 'benchmarks/scripts/paired.jl', 'benchmarks/scripts/paired.cjs']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      JULIA_NUM_THREADS: 4
+      JULIA_NUM_PRECOMPILE_TASKS: 4
+      OPENBLAS_NUM_THREADS: 1
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      LIBGL_ALWAYS_SOFTWARE: 1
+      OLD: d73911ebed5cce93cea3501b513cd343cf473ef0
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.7'
+      - name: Check inputs and capture environment
+        run: |
+          git diff --exit-code "$OLD" HEAD -- src
+          git show "$OLD:assets/offline-viewer.js" > previous.js
+          mkdir frames
+          {
+            uname -srmo
+            lscpu | grep -E 'Model name|^CPU\(s\)'
+            julia --version
+            node --version
+            git rev-parse HEAD
+            git hash-object previous.js assets/offline-viewer.js
+          } | tee versions.txt
+          curl --fail --location --retry 3 -sS https://raw.githubusercontent.com/asolayman/cora_dataset/master/cora.cites -o cora.txt
+          curl --fail --location --retry 3 -sS https://raw.githubusercontent.com/alyssonmessias/datasets/master/facebook_combined.txt -o facebook.txt
+          test "$(git hash-object cora.txt)" = d971e9d07e5f439864ac216697287faad7eb4406
+          test "$(git hash-object facebook.txt)" = 7b6b827383284f35eb671828b943f10a2fc62020
+      - name: Install graphics dependencies
+        run: |
+          npm install --no-save @napi-rs/canvas@0.1.97 playwright
+          npm ls --depth=0 | tee -a versions.txt
+          npx playwright install chromium --only-shell
+          node test/offline-raster.cjs
+          julia --project=benchmarks -e '
+            using Pkg
+            Pkg.instantiate(;allow_autoprecomp=false)
+            Pkg.add([PackageSpec(name=k, version=v) for (k,v) in
+              [("CairoMakie","0.13.10"),("GraphMakie","0.5.14"),("GLMakie","0.11.11"),
+               ("WGLMakie","0.11.10"),("Bonito","4.2.0")]])
+            Pkg.status()' | tee -a versions.txt
+      - uses: actions/cache/restore@v4
+        id: compiled
+        with:
+          path: ~/.julia/compiled
+          key: paired-v1-${{ runner.os }}-${{ hashFiles('benchmarks/Manifest.toml') }}
+      - name: Compile the shared Julia environment
+        run: xvfb-run -a julia --project=benchmarks -e 'using Pkg; Pkg.precompile(["CairoMakie","GraphMakie","GLMakie","WGLMakie","Bonito","LargeGraphs"]); using GraphMakie, CairoMakie, GLMakie, WGLMakie, Bonito, LargeGraphs'
+      - uses: actions/cache/save@v4
+        if: steps.compiled.outputs.cache-hit != 'true'
+        with:
+          path: ~/.julia/compiled
+          key: ${{ steps.compiled.outputs.cache-primary-key }}
+      - name: Alternate renderers on one host
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory frames >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          xvfb-run -a julia --startup-file=no --project=benchmarks benchmarks/scripts/paired.jl frames previous.js 1000 2500 5000 10000 25000 50000 100000 cora.txt facebook.txt
+          test "$(wc -l < frames/samples.jsonl)" -eq 495
+      - name: Archive measurements
+        if: always()
+        run: |
+          if test -s frames/samples.jsonl; then
+            gzip -cn frames/samples.jsonl | base64 -w 3000 | sed 's/^/samples-gz /'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-frames
+          path: |
+            versions.txt
+            benchmarks/Manifest.toml
+            benchmarks/Project.toml
+            frames/samples.jsonl
+            frames/*.png
