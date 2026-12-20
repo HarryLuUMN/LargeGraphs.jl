@@ -31,7 +31,7 @@ function _with_position(node::NodeSpec, x, y)
         size=node.size,
         label=node.label,
         color=node.color,
-        attributes=copy(node.attributes),
+        attributes=node.attributes,
     )
 end
 
@@ -49,6 +49,7 @@ end
 function _edge_indices(nodes::Vector{NodeSpec}, edges::Vector{EdgeSpec})
     node_index = Dict(node.id => index for (index, node) in pairs(nodes))
     indexed = Tuple{Int, Int}[]
+    sizehint!(indexed, length(edges))
     for edge in edges
         source = get(node_index, edge.source, 0)
         target = get(node_index, edge.target, 0)
@@ -77,6 +78,7 @@ end
 
 function _validate_graph_inputs(nodes::Vector{NodeSpec}, edges::Vector{EdgeSpec})
     seen = Set{String}()
+    sizehint!(seen, length(nodes))
     duplicates = String[]
     for node in nodes
         if node.id in seen

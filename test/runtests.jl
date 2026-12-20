@@ -649,3 +649,20 @@ end
         @test decoded["edges"][1]["key"] == "e1"
     end
 end
+
+@testset "Attribute ownership" begin
+    attrs = Dict{String, Any}("weight" => 5)
+    a = NodeSpec("a"; attributes=attrs)
+    b = NodeSpec("b")
+    e = EdgeSpec("a","b"; attributes=attrs)
+    positioned = grid_layout([a,b])
+    positioned[1].attributes["weight"] = 7
+    e.attributes["weight"] = 8
+    @test attrs["weight"] == a.attributes["weight"] == 5
+    @test b.attributes !== NodeSpec("c").attributes
+    @test NodeSpec("x"; attributes=(group=1,)).attributes == Dict("group"=>1)
+    nodes = [a,b]
+    edges = [e]
+    graph = assemble_graph(nodes, edges)
+    @test graph.nodes !== nodes && graph.edges !== edges
+end

@@ -146,10 +146,14 @@ end
 
 _profile_settings(profile, node_count::Integer=0, edge_count::Integer=0) = _SIGMA_PROFILES[_resolve_profile(profile, node_count, edge_count)]
 
-NodeSpec(id; x=0.0, y=0.0, size=1.0, label=nothing, color=nothing, attributes=Dict{String, Any}()) =
-    NodeSpec(string(id), Float64(x), Float64(y), Float64(size), _string_or_nothing(label), _string_or_nothing(color), Dict{String, Any}(string(k) => v for (k, v) in pairs(attributes)))
+_copy_attributes(attributes) = Dict{String, Any}(string(k) => v for (k, v) in pairs(attributes))
+_copy_attributes(attributes::Dict{String, Any}) = copy(attributes)
+_copy_attributes(::NamedTuple{()}) = Dict{String, Any}()
 
-EdgeSpec(source, target; id=nothing, size=1.0, label=nothing, color=nothing, attributes=Dict{String, Any}()) =
+NodeSpec(id; x=0.0, y=0.0, size=1.0, label=nothing, color=nothing, attributes=(;)) =
+    NodeSpec(string(id), Float64(x), Float64(y), Float64(size), _string_or_nothing(label), _string_or_nothing(color), _copy_attributes(attributes))
+
+EdgeSpec(source, target; id=nothing, size=1.0, label=nothing, color=nothing, attributes=(;)) =
     EdgeSpec(
         isnothing(id) ? string(uuid4()) : string(id),
         string(source),
@@ -157,7 +161,7 @@ EdgeSpec(source, target; id=nothing, size=1.0, label=nothing, color=nothing, att
         Float64(size),
         _string_or_nothing(label),
         _string_or_nothing(color),
-        Dict{String, Any}(string(k) => v for (k, v) in pairs(attributes)),
+        _copy_attributes(attributes),
     )
 
 function SigmaConfig(;
