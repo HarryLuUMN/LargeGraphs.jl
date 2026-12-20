@@ -30,11 +30,14 @@ async function trial(browser,n,method,xy,ij,i){
     },[method,xy,ij]);
     if(!i)fs.writeFileSync(path.join(out,n+"-"+method+".png"),
       Buffer.from((await p.evaluate(()=>window.snapshot)).split(",")[1],"base64"));
+    const [blue,ink,,l,r,t,b]=res.first;
+    if(blue<100 || ink<=blue || ink>=960000 || (b-t<680 && r-l<1060) ||
+       res.second[2]<100 || res.third[2]<100) res.invalid="missing layer, bounds or camera motion";
     return res;
   }finally{clearTimeout(guard);await p.close()}
 }
 (async()=>{
-  const browser=await chromium.launch({args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+  const browser=await chromium.launch({args:["--disable-accelerated-2d-canvas","--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
   console.log("Chromium",browser.version());
   try{
     for(const n of process.argv.slice(4)){

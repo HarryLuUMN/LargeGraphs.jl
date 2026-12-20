@@ -62,6 +62,7 @@ function sigma(root,xy,ij,v4){
   for(let i=0;i<xy.length;i+=2)g.addNode(i/2,{x:xy[i],y:xy[i+1],size:2.4,color:blue});
   for(let i=0;i<ij.length;i+=2)g.addEdge(ij[i],ij[i+1],{size:1,color:edge});
   const settings={renderLabels:false,renderEdgeLabels:false,stagePadding:pad,
+    itemSizesReference:"screen",minEdgeThickness:1,
     zoomToSizeRatioFunction:()=>1,hideEdgesOnMove:false,enableEdgeEvents:false};
   const s=v4?new Sigma4(g,root,{settings}):new Sigma3(g,root,settings);
   const camera=s.getCamera(), start=camera.getState();
@@ -73,7 +74,7 @@ function sigma(root,xy,ij,v4){
 
 async function cosmos(root,xy,ij){
   const g=new Graph(root,{enableSimulation:false,enableRenderLoop:false,transitionDuration:0,
-    pointDefaultColor:blue,pointDefaultSize:2.4,linkDefaultColor:gray,linkDefaultWidth:1,
+    pointDefaultColor:blue,pointDefaultSize:4.8,linkDefaultColor:gray,linkDefaultWidth:1,
     linkOpacity:0.7,linkDefaultArrows:false,curvedLinks:false,scalePointsOnZoom:false,
     scaleLinksOnZoom:false,linkVisibilityMinTransparency:1,pointOcclusionCulling:false,
     backgroundColor:"#ffffff",pixelRatio:1,fitViewOnInit:false,initialZoomLevel:1,spaceSize:800});

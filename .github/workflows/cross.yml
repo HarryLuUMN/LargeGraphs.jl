@@ -9,12 +9,13 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 24
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
       METHODS: LargeGraphs,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork,Previous
       GRAPHS: '1000 10000'
+      NUMBA_NUM_THREADS: 4
       ROUNDS: '1'
     steps:
       - uses: actions/checkout@v4
@@ -25,23 +26,49 @@ jobs:
         with:
           version: '1.12.7'
       - uses: julia-actions/cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install pinned adapters
         run: |
           mkdir frames
           git show 5c740ef0e8acb9396942b9927aca48ae2f8548eb:assets/offline-viewer.js > frames/before.js
           echo '{"name":"cross-check","private":true}' > package.json
-          npm install --save-exact --legacy-peer-deps @luma.gl/{core,engine,shadertools,webgl}@~9.3.0 playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
+          npm install --save-exact --legacy-peer-deps @napi-rs/canvas@0.1.97 @luma.gl/{core,engine,shadertools,webgl}@~9.3.0 playwright@1.66.1 esbuild@0.27.7 d3@7.9.0 graphology@0.26.0 sigma3@npm:sigma@3.0.2 sigma@4.1.2 @cosmos.gl/graph@3.6.2 cytoscape@3.33.3 vis-network@9.1.2
           npx playwright install chromium --only-shell
           { lscpu | grep -E 'Model name|^CPU\(s\)'; julia --version; node -v; npm ls --depth=0; } | tee frames/versions.txt
       - name: Shared coordinate arrays
         run: |
           julia --project=. -e 'using Pkg; Pkg.instantiate()'
           julia --project=. benchmarks/cross/fixtures.jl frames $GRAPHS
+          node test/offline-raster.cjs
+          node test/packed.cjs
+          julia --project=. benchmarks/cross/export.jl frames "$ROUNDS" $GRAPHS
           sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
       - name: Compare browser renderers
         run: |
+          node --expose-gc benchmarks/cross/offscreen.cjs frames "$ROUNDS" $GRAPHS
           for m in ${METHODS//,/ }; do
-            METHODS=$m timeout --kill-after=5 35 node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS || echo "adapter timeout $m"
+            METHODS=$m timeout --kill-after=5 75 node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS || echo "adapter timeout $m"
+          done
+      - name: Python raster references
+        run: |
+          pip install -q numpy==2.2.6 pandas==2.3.3 datashader==0.18.2 matplotlib==3.10.7 numba==0.61.2
+          pip freeze >> frames/versions.txt
+          python benchmarks/cross/cpu.py frames "$ROUNDS" $GRAPHS
+      - name: R igraph raster reference
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -q -y --no-install-recommends r-base-core r-cran-igraph r-cran-ragg
+          Rscript -e 'library(igraph); library(ragg); sessionInfo()' >> frames/versions.txt
+          Rscript benchmarks/cross/cpu.R frames "$ROUNDS" $GRAPHS
+      - name: Log raw data
+        if: always()
+        run: |
+          cat frames/versions.txt frames/inputs.sha256
+          for f in frames/*.jsonl; do
+            gzip -cn "$f" | base64 -w 3000 | sed "s|^|data $(basename "$f") |"
           done
       - uses: actions/upload-artifact@v4
         if: always()
