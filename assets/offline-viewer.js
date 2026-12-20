@@ -263,7 +263,7 @@
     const canvas=document.createElement("canvas");
     canvas.width=width; canvas.height=height;
     canvas.style.cssText="width:100%;height:100%;touch-action:none;display:block";
-    const ctx=canvas.getContext("2d",{alpha:false});
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
     if (!ctx) return null;
     stage.innerHTML="";
     stage.appendChild(canvas);

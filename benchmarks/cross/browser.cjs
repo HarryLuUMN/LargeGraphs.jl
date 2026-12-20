@@ -20,22 +20,7 @@ async function trial(browser,n,method,xy,ij,i){
       await p.addScriptTag({content:previous+"\nwindow.previous=window.LargeGraphsOffline;"});
       await p.evaluate(s=>{document.getElementById("plot-payload").textContent=s},fs.readFileSync(path.join(out,n+".json"),"utf8"));
     }
-    if(method!=="D3"){
-      let src=viewer;
-      if(method==="read"||method==="wholeRead")src=src.replace("{alpha:false}","{willReadFrequently:true}");
-      else if(method!=="opaque")src=src.replace("{alpha:false}","{}");
-      if(method.startsWith("whole")){
-        src=src.replace("const w=Math.min(width+margin","let w=Math.min(width+margin")
-          .replace("const h=Math.min(height+margin","let h=Math.min(height+margin")
-          .replace("if (w<=0 || h<=0)", "if(zoom===1&&panX===0&&panY===0){w=width;h=height;left=top=0;} if (w<=0 || h<=0)")
-          .replace("ctx.fillRect(0,0,width,height);","if(!image||image.width!==width||panX!==0||panY!==0)ctx.fillRect(0,0,width,height);");
-      }
-      if(method==="border")src=src.replace("ctx.fillRect(0,0,width,height);",
-        "if(image&&panX===0&&panY===0){ctx.fillRect(0,0,width,top);ctx.fillRect(0,top,left,image.height);ctx.fillRect(left+image.width,top,width,image.height);ctx.fillRect(0,top+image.height,width,height)}else ctx.fillRect(0,0,width,height);");
-      if(method==="transparent")src=src.replace("ctx.fillRect(0,0,width,height);","ctx.clearRect(0,0,width,height);");
-      await p.addScriptTag({content:src});
-      method="LargeGraphs";
-    }
+    if(method==="LargeGraphs")await p.addScriptTag({content:viewer});
     const res=await p.evaluate(async ([method,a,b])=>{
       const data=s=>Uint8Array.fromBase64(s).buffer;
       const xy=new Float32Array(data(a)), ij=new Uint32Array(data(b));
@@ -68,7 +53,7 @@ async function trial(browser,n,method,xy,ij,i){
           try{
             Object.assign(row,await trial(browser,n,method,xy,ij,i));
           }catch(e){row.error=String(e).slice(0,380);failed.add(method)}
-          console.log("sample",JSON.stringify(row));
+          if(!i || row.invalid || row.error)console.log("sample",JSON.stringify(row));
           fs.appendFileSync(path.join(out,n==="1000000"?"capacity.jsonl":"browser.jsonl"),JSON.stringify(row)+"\n");
         }
       }

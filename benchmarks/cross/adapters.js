@@ -161,6 +161,7 @@ window.measure=async function(method,xy,ij){
   const first=read();
   const ms=performance.now()-t;
   window.snapshot=target.toDataURL();
+  if(xy.length===2000000)return {ms,first:stats(first)};
   const panStart=performance.now();
   await move(1,24);
   const second=read();

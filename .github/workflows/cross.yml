@@ -9,14 +9,14 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 95
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
-      METHODS: D3,default,opaque,read,whole,wholeRead,border,transparent
-      GRAPHS: '1000'
+      METHODS: LargeGraphs,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork,Previous
+      GRAPHS: '1000 2500 5000 10000 25000 50000 100000 2708 4039'
       NUMBA_NUM_THREADS: 4
-      ROUNDS: '4'
+      ROUNDS: '5'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,11 +40,55 @@ jobs:
       - name: Shared coordinate arrays
         run: |
           julia --project=. -e 'using Pkg; Pkg.instantiate()'
-          julia --project=. benchmarks/cross/fixtures.jl frames $GRAPHS
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/asolayman/cora_dataset/master/cora.cites -o cora.txt
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/alyssonmessias/datasets/master/facebook_combined.txt -o facebook.txt
+          test "$(git hash-object cora.txt)" = d971e9d07e5f439864ac216697287faad7eb4406
+          test "$(git hash-object facebook.txt)" = 7b6b827383284f35eb671828b943f10a2fc62020
+          julia --project=. benchmarks/cross/fixtures.jl frames 1000 2500 5000 10000 25000 50000 100000 cora.txt facebook.txt
+          julia --project=. test/runtests.jl
           node test/offline-raster.cjs
           node test/packed.cjs
-      - name: Measure small-graph startup
-        run: node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS
+          julia --project=. benchmarks/cross/export.jl frames "$ROUNDS" $GRAPHS
+          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
+      - name: Compare offline files and Skia pixels
+        run: |
+          node --expose-gc benchmarks/cross/offscreen.cjs frames "$ROUNDS" $GRAPHS
+          node benchmarks/cross/navigation.cjs frames "$ROUNDS" $GRAPHS
+      - name: Interleaved Chromium measurements
+        run: |
+          for n in $GRAPHS; do
+            node benchmarks/cross/browser.cjs frames "$ROUNDS" "$n"
+          done
+      - name: Python raster references
+        if: ${{ !cancelled() }}
+        run: |
+          pip install -q numpy==2.2.6 pandas==2.3.3 datashader==0.18.2 matplotlib==3.10.7 numba==0.61.2
+          pip freeze >> frames/versions.txt
+          python benchmarks/cross/cpu.py frames "$ROUNDS" $GRAPHS
+      - name: R igraph raster reference
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -q -y --no-install-recommends r-base-core r-cran-igraph r-cran-ragg
+          Rscript -e 'library(igraph); library(ragg); sessionInfo()' >> frames/versions.txt
+          Rscript benchmarks/cross/cpu.R frames "$ROUNDS" $GRAPHS
+      - name: Validate all replicates
+        run: python benchmarks/cross/validate.py frames
+      - name: One-shot million-node capacity check
+        run: |
+          node examples/million/extract.cjs
+          node benchmarks/cross/capacity.cjs frames
+          sha256sum frames/1000000.* >> frames/inputs.sha256
+          for m in LargeGraphs D3 Sigma3 Sigma4 Cosmos Cytoscape VisNetwork; do
+            METHODS=$m timeout --kill-after=5 180 node benchmarks/cross/browser.cjs frames 0 1000000 || echo "capacity limit $m"
+          done
+      - name: Log raw data
+        if: always()
+        run: |
+          cat frames/versions.txt frames/inputs.sha256
+          for f in frames/*.jsonl; do
+            gzip -cn "$f" | base64 -w 3000 | sed "s|^|data $(basename "$f") |"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
