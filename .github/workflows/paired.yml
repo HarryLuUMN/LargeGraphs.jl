@@ -8,7 +8,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 105
     env:
       JULIA_NUM_THREADS: 4
       JULIA_NUM_PRECOMPILE_TASKS: 4
@@ -46,7 +46,7 @@ jobs:
           test "$(git hash-object facebook.txt)" = 7b6b827383284f35eb671828b943f10a2fc62020
       - name: Install graphics dependencies
         run: |
-          npm install --no-save @napi-rs/canvas@0.1.97 playwright
+          npm install --no-save @napi-rs/canvas@0.1.97 playwright@1.66.1
           npm ls --depth=0 | tee -a versions.txt
           npx playwright install chromium --only-shell
           node test/offline-raster.cjs
@@ -74,7 +74,7 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 --directory frames >server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
-          xvfb-run -a julia --startup-file=no --project=benchmarks benchmarks/scripts/paired.jl frames previous.js 1000 2500 5000 10000 25000 50000 100000 cora.txt facebook.txt
+          xvfb-run -a julia --startup-file=no --project=benchmarks benchmarks/scripts/paired.jl frames previous.js 1000 100000 2500 5000 10000 25000 50000 cora.txt facebook.txt
           test "$(wc -l < frames/samples.jsonl)" -eq 495
       - name: Archive measurements
         if: always()

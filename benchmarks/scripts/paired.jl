@@ -79,7 +79,7 @@ function measure(worker, g, data, xy, method, i, position)
         result = JSON3.read(line)
         haskey(result,:error) && error(result.error)
         return (;meta..., export_ms=elapsed, browser_ms=result.browser_ms,
-                skia_ms=result.skia_ms, ink=result.ink, captures=result.captures,
+                skia_ms=result.skia_ms, ink=result.ink, blue=result.blue, captures=result.captures,
                 bytes=filesize(path))
     end
     (;meta..., native_ms=elapsed)
