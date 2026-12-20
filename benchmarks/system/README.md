@@ -221,3 +221,29 @@ The script verifies each archived manifest and re-renders both viewers.
 It compares the PNG digests with the archived first frames for all six
 fixed graphs and the million-vertex graph. The replay is untimed for
 ranking purposes. GPU and browser differences can change image bytes.
+
+## Pinned follow-up against the leading renderers
+
+Keep the viewer used in the full rerun unchanged. The three competitors
+that attained the fastest external median for at least one fixed endpoint
+in that rerun were D3 Canvas, Cosmos and GraphWaGu. All three also ran at
+one million vertices. Compare the four adapters in three independently
+shuffled Williams squares at each size. This gives 12 measured rounds,
+three occurrences at each position, and three occurrences of every ordered
+pair of adjacent systems within rounds. Preserve one initial warmup. The
+shortlist is a sensitivity check and cannot replace the ten-system ranking.
+
+```sh
+python3 "$B/shortlist.py" queue fixed
+python3 "$B/chain.py" leaders-fixed
+python3 "$B/shortlist.py" queue capacity
+python3 "$B/chain.py" leaders-capacity
+python3 "$B/freeze.py" leaders leaders-fixed leaders-capacity
+python3 "$B/shortlist.py" verify /path/to/results/final
+python3 "$B/summary.py" results leaders
+```
+
+Use a separate scratch directory for this follow-up so that its summary
+files do not overwrite the full study. Keep the same graph files and
+adapter bundle. Verification reads the original input digests and checks
+the script hashes in every recorded row.
