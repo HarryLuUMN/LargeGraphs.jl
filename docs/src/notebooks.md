@@ -111,7 +111,11 @@ packed_graph(g, xy)
 ```
 
 With uniform colors the packed viewer batches small, fixed graphs in Canvas 2D.
-Larger graphs and simulations use WebGL 2 when hardware acceleration is available.
+At 2× magnification or greater, small Canvas views use the clipped WebAssembly
+rasterizer when available within its canvas limits. This keeps fine edges
+consistent with software rendering. The first deep zoom can allocate a
+software pixel buffer. Larger graphs and simulations use WebGL 2 when
+hardware acceleration is available.
 The renderer uploads the endpoints once and interpolates the opacity of each
 line across two pixels. It can reuse a complete frame for whole-pixel pans.
 Clipped views and fractional translations trigger a fresh draw. Vertex-specific

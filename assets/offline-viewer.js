@@ -221,8 +221,15 @@
     const {width:w,height:h}=canvas;
     const {cx,cy,fit,radius,background,nodeColor,edgeColor}=style;
     const points=new Float32Array(xy.length);
-    let cache;
+    let cache,detail;
     function paint(zoom,x,y) {
+      // Deep zoom magnifies the coverage difference between Canvas strokes
+      // and the reference kernel. Use the clipped, subpixel rasterizer there.
+      if(zoom>=2 && w*h<=4000000 && Math.max(w,h)<=4096 && kernel()){
+        if(!detail)detail=wasmCanvas(ctx,kernel(),xy,links,style,null,radius/2.4);
+        detail.paint(zoom,x,y);
+        return;
+      }
       const scale=zoom*fit;
       for(let i=0;i<xy.length;i+=2){
         points[i]=w/2+x+(xy[i]-cx)*scale;
