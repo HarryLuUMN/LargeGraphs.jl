@@ -1,8 +1,8 @@
-## Scale · 2026-12-20T07:56:34-06:00
+## Scale · 2026-12-20T07:57:24-06:00
 
 | Batch | Records |
 |---|---:|
-| scale-capacity | 14 / 32 |
+| scale-capacity | 32 / 32 |
 
 <!-- followup --># LargeGraphs system benchmark
 
