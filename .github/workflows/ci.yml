@@ -32,3 +32,25 @@ jobs:
 
       - name: Run tests
         run: julia --project=. -e 'using Pkg; Pkg.test()'
+
+  offline-viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check offline views
+        run: |
+          npm install --no-save --no-package-lock @napi-rs/canvas@0.1.97
+          node test/offline-raster.cjs
+          node test/packed.cjs
+          node test/force.cjs
+      - name: Reproduce checked-in tables from raw trials
+        run: |
+          python3 benchmarks/cross/validate.py benchmarks/results/cross
+          node benchmarks/cross/report.mjs benchmarks/results/cross
+          python3 -c "import pathlib, xml.etree.ElementTree as ET; [ET.parse(p) for p in pathlib.Path('benchmarks/results/cross').glob('*.svg')]"
+          git diff --exit-code -- benchmarks/results/cross

@@ -640,3 +640,10 @@ in `renderBuffers`, then call `view.motion.tick(k)`, `start()`, `stop()`
 or `restart()`. Set `simulation.screenCoordinates` to true for input in
 top-left-origin canvas pixels. Other options include `distance` (100 px)
 and repulsion `strength` (4000 divided by vertex count).
+
+### Cross-language benchmarks
+
+See the [rendering and live layout study](benchmarks/results/cross/README.md)
+for the tested machines, [per-size tables](benchmarks/results/cross/tables.md),
+first frames, camera updates, force steps, per-change measurements and raw trials.
+Each comparison uses a single CPU runner with software WebGL.
