@@ -11,9 +11,10 @@ function chart(title,subtitle,panels,foot) {
     VisNetwork:'vis-network',Cosmos:'Cosmos.gl',Cytoscape:'Cytoscape.js',datashader:'Datashader',
     agg:'Matplotlib Agg',igraph:'R igraph',Moonforce:'Moonforce',Lightgraph:'lightgraph',
     Previous:'Previous',JSON:'New JSON',Packed:'Packed'};
-  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="680" viewBox="0 0 1340 680" role="img">',
+  const h=panels.length>2?1180:680;
+  const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="${h}" viewBox="0 0 1340 ${h}" role="img">`,
     `<title>${title}</title>`,`<desc>${subtitle}</desc>`,
-    '<rect width="1340" height="680" fill="white"/><g font-family="Inter, Arial, sans-serif">'];
+    '<rect width="1340" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">'];
   function text(x,y,s,size=15,color='#455770',bold=400,anchor='start') {
     out.push(`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${bold}" text-anchor="${anchor}">${s}</text>`);
   }
@@ -24,24 +25,26 @@ function chart(title,subtitle,panels,foot) {
   text(42,86,subtitle,18);
   for (let col=0;col<panels.length;col++) {
     const {heading,ns,series}=panels[col];
-    const left=105+col*655, top=164, width=530, height=280;
+    out.push(`<g transform="translate(0 ${Math.floor(col/2)*500})">`);
+    const left=105+(col%2)*655, top=164, width=530, height=280;
     const values=series.flatMap(s=>s.values);
-    const lo=Math.log10(Math.min(...values)), hi=Math.log10(Math.max(...values));
-    const pad=Math.max(.12,(hi-lo)*.075);
-    const x=n=>+(left+width*Math.log(n/ns[0])/Math.log(ns.at(-1)/ns[0])).toFixed(2);
-    const y=v=>+(top+height*(hi+pad-Math.log10(v))/(hi-lo+2*pad)).toFixed(2);
+    const peak=Math.max(...values);
+    const step=[...Array(12)].flatMap((_,i)=>[1,1.2,1.5,2,2.5,3,4,5,6,8].map(f=>f*10**(i-4)))
+      .find(v=>v*5>=peak);
+    if(!step)throw Error("Missing tick step");
+    const x=n=>+(left+width*n/ns.at(-1)).toFixed(2);
+    const y=v=>+(top+height*(1-v/(5*step))).toFixed(2);
     const short=v=>v>=1000?+(v/1000).toFixed(2)+'k':String(+v.toPrecision(4));
     text(left-55,137,heading,21,'#142940',700);
-    const ticks=[];
-    for(let power=-4;power<8;power++)for(const f of [1,2,5]){
-      const v=f*10**power;
-      if(y(v)>=top&&y(v)<=top+height)ticks.push(v);
-    }
-    for(const v of ticks.filter((v,i)=>!(i%Math.ceil(ticks.length/9)))){
-      line(left,y(v),left+width,y(v),'#dce5ef');
+    for(let j=0;j<=5;j++){
+      const v=j*step;
+      line(left,y(v),left+width,y(v),j?'#dce5ef':'#8597ac');
       text(left-12,y(v)+5,short(v),14,'#42546a',400,'end');
     }
-    for(const n of ns)text(x(n),top+height+26,short(n),15,'#42546a',400,'middle');
+    for(let j=0;j<=5;j++){
+      const n=ns.at(-1)*j/5;
+      text(x(n),top+height+26,short(n),15,'#42546a',400,'middle');
+    }
     text(left+width/2,top+height+54,'Vertices',15,'#42546a',500,'middle');
     for(let i=series.length-1;i>=0;i--){
       const {method,values}=series[i], color=colors[method],main=method==='LargeGraphs';
@@ -52,9 +55,10 @@ function chart(title,subtitle,panels,foot) {
       line(u,b,u+24,b,color,main?4:2.5,dash);
       text(u+32,b+5,names[method],15,main?color:'#354b63',main?700:400);
     }
+    out.push('</g>');
   }
-  line(42,623,1298,623,'#dde4ed');
-  text(42,653,foot,15);
+  line(42,h-57,1298,h-57,'#dde4ed');
+  text(42,h-27,foot,15);
   out.push('</g></svg>');
   return out.join('\n')+'\n';
 }
@@ -187,15 +191,16 @@ function build(read,chart) {
     '\n¹ ForceAtlas2 uses different forces. Its native object creation and result conversion are amortized across 12 iterations.\n\n² SVG geometry measurement ends before pixel readback. Compare the submit columns for synchronous command cost only.\n';
   const panel=(heading,task,ns,methods)=>({heading,ns,series:methods.map(method=>({method,values:ns.map(n=>t(task,n,method))}))});
   files['rendering.svg']=chart('Time to render a graph with fixed positions','Median of five trials   /   1,200 × 800 pixels   /   Lower is faster',
-    [panel('First frame in Chromium  (ms)','first',pa,viewers),panel('Offscreen RGBA image  (ms)','pixels',pa,cpu)],
-    'Preferential attachment graphs · 3n − 6 edges · logarithmic axes · software WebGL via SwiftShader. See tables for Cora and Facebook.');
+    [panel('First frame in Chromium  (ms)','first',pa,viewers),panel('Offscreen RGBA image  (ms)','pixels',pa,cpu),
+     panel('First frame vs. D3 Canvas  (ms)','first',pa,[LG,'D3']),panel('Offscreen vs. Datashader  (ms)','pixels',pa,[LG,'datashader'])],
+    'Preferential attachment graphs · 3n − 6 edges · linear axes · software WebGL via SwiftShader. See tables for Cora and Facebook.');
   files['motion.svg']=chart('Time to advance a live force layout','Same starting positions and edges   /   12 updates per trial   /   Lower is faster',
     [panel('Force calculation  (ms)','force',live,force),panel('Calculation, drawing and pixel readback  (ms)','live',live,frame)],
-    'Random graphs · 2n edges · logarithmic axes · median of five trials. The right panel includes one simulation step per frame.');
+    'Random graphs · 2n edges · linear axes · median of five trials. The right panel includes one simulation step per frame.');
   files['changes.svg']=chart('Where rendering time changed','Same layout, viewport and output size   /   Lower is faster',
     [panel('Skia rendering by input format  (ms)','pixels',pa,[LG,'Previous','JSON','Packed']),
      panel('Julia export plus opening the file  (ms)','combined',pa,['Packed','Previous'])],
-    'Previous uses the original JSON viewer. The right panel sums two separately timed stages in each trial. Both panels use logarithmic axes.');
+    'Previous uses the original JSON viewer. The right panel sums two separately timed stages in each trial. Both panels use linear axes.');
   return files;
 }
 
