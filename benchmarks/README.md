@@ -1,5 +1,8 @@
 # Rendering Benchmarks
 
+For the SFDP, HTML export and offline canvas performance comparison, see the
+[visualization report and reproduction commands](results/visualization.md).
+
 This subproject provides a runnable benchmark scaffold to compare rendering-focused graph visualization work between:
 
 - `LargeGraphs` (interactive Sigma.js HTML export)

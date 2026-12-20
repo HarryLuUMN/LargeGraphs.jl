@@ -329,9 +329,33 @@ Supported values for `backend`:
 - `:cpu`
 - `:gpu`
 
-The `:network_spring` and `:sfdp` options are backed by `NetworkLayout.jl` and
-are currently the recommended fast-path choices when layout throughput matters
-more than strict continuity with the older built-in force solvers.
+The `:network_spring` option uses NetworkLayout.jl. The `:sfdp` option accepts
+`sfdp_method` through `render`, `layout_graph` and `force_directed_layout`.
+
+| Method | Behavior |
+| --- | --- |
+| `:auto` | Uses `:networklayout` below 128 nodes, `:direct` for 128–1,499 and `:grid` for 1,500 or more. |
+| `:networklayout` | Original NetworkLayout.SFDP solver, including sequential position updates. |
+| `:direct` | Computes all pairwise repulsions in parallel and replaces neighbors' repulsion with attraction. |
+| `:grid` | Computes nearby repulsion directly and uses a first-order approximation of the field of distant cell centroids. |
+
+The parallel methods use the same seeded initialization and cooling rule.
+Each sweep reads the previous positions and writes new positions to a separate
+buffer. Both methods can produce different coordinates from NetworkLayout.
+These CPU methods also work with one thread. Run Julia with `-t auto` for
+parallel execution. Highly clustered points can still require quadratic work.
+This is an alpha implementation for exploratory visualization. Choose
+`:networklayout` when comparing with older saved coordinates.
+
+```julia
+render(g; layout=:force_directed, algorithm=:sfdp, sfdp_method=:grid, seed=7)
+```
+
+The standalone offline viewer caches a 128-pixel border for panning when
+the graph has at least 1,000 nodes and edges combined and the enlarged canvas
+fits in four million pixels. This consumes up to about 16 MB of extra RGBA
+storage. Zoom, crossing the border and finishing a fractional-pixel pan
+trigger a fresh draw. Sigma and WebGPU keep their own rendering paths.
 
 The `:gpu` backend is currently experimental and implemented only for the
 Fruchterman-Reingold path through the optional `CUDA.jl` package extension. If
