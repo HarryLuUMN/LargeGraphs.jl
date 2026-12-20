@@ -3,8 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-"${CC:-clang}" --target=wasm32 -O3 -fwrapv -nostdlib -ffreestanding \
-  -Wl,--no-entry,--export=paint,--export=__heap_base,--strip-all \
+"${CC:-clang}" --target=wasm32 -O3 -mbulk-memory -fwrapv -nostdlib -ffreestanding \
+  -Wl,--no-entry,--export=atlas,--export=paint,--export=__heap_base,--strip-all \
   -o "$tmp" kernel.c
 python3 - "$tmp" <<'PY'
 import base64, pathlib, re, sys

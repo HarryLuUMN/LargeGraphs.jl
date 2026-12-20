@@ -48,10 +48,23 @@ static inline u32 blend(u32 bg, u32 fg, u32 a) {
     return 0xff000000|x|y;
 }
 
+// Precompute 16 by 16 subpixel translations. Approximate the circle edge
+// by a one-pixel coverage ramp instead of reading back 256 Canvas paths.
+void atlas(byte *tiles, int tile, float radius) {
+    for(int t=0;t<256;t++){
+        float x0=tile/2+(t&15)/16.f-.5f, y0=tile/2+(t>>4)/16.f-.5f;
+        for(int j=0;j<tile;j++)for(int i=0;i<tile;i++){
+            float dx=i-x0, dy=j-y0;
+            float a=radius+.5f-__builtin_sqrtf(dx*dx+dy*dy);
+            *tiles++ = a<=0.f ? 0 : a>=1.f ? 255 : (byte)(a*255.f+.5f);
+        }
+    }
+}
+
 void paint(point *p, int n, const u32 *links, int m, byte *mask, u32 *out,
            int w, int h, u32 bg, u32 edge, u32 node, const u32 *colors,
            const byte *tiles, int tile) {
-    for(int i=0;i<w*h;i++)mask[i]=0;
+    __builtin_memset(mask,0,w*h);
     for(int i=0;i<2*m;i+=2){
         point a=p[links[i]], b=p[links[i+1]];
         if(__builtin_fabsf(b.y-a.y)>__builtin_fabsf(b.x-a.x))

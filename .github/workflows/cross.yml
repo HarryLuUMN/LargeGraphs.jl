@@ -13,10 +13,10 @@ jobs:
     env:
       JULIA_NUM_THREADS: 4
       OPENBLAS_NUM_THREADS: 1
-      METHODS: LargeGraphs,D3,Sigma3,Sigma4,Cosmos,Cytoscape,VisNetwork,Previous
-      GRAPHS: '1000 10000'
+      METHODS: LargeGraphs,D3
+      GRAPHS: '1000 2500 10000'
       NUMBA_NUM_THREADS: 4
-      ROUNDS: '1'
+      ROUNDS: '7'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,33 +43,8 @@ jobs:
           julia --project=. benchmarks/cross/fixtures.jl frames $GRAPHS
           node test/offline-raster.cjs
           node test/packed.cjs
-          julia --project=. benchmarks/cross/export.jl frames "$ROUNDS" $GRAPHS
-          sha256sum frames/*.ij frames/*.xy > frames/inputs.sha256
-      - name: Compare browser renderers
-        run: |
-          node --expose-gc benchmarks/cross/offscreen.cjs frames "$ROUNDS" $GRAPHS
-          for m in ${METHODS//,/ }; do
-            METHODS=$m timeout --kill-after=5 75 node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS || echo "adapter timeout $m"
-          done
-      - name: Python raster references
-        run: |
-          pip install -q numpy==2.2.6 pandas==2.3.3 datashader==0.18.2 matplotlib==3.10.7 numba==0.61.2
-          pip freeze >> frames/versions.txt
-          python benchmarks/cross/cpu.py frames "$ROUNDS" $GRAPHS
-      - name: R igraph raster reference
-        if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -q -y --no-install-recommends r-base-core r-cran-igraph r-cran-ragg
-          Rscript -e 'library(igraph); library(ragg); sessionInfo()' >> frames/versions.txt
-          Rscript benchmarks/cross/cpu.R frames "$ROUNDS" $GRAPHS
-      - name: Log raw data
-        if: always()
-        run: |
-          cat frames/versions.txt frames/inputs.sha256
-          for f in frames/*.jsonl; do
-            gzip -cn "$f" | base64 -w 3000 | sed "s|^|data $(basename "$f") |"
-          done
+      - name: Measure small-graph startup
+        run: node benchmarks/cross/browser.cjs frames "$ROUNDS" $GRAPHS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
