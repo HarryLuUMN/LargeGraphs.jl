@@ -1,0 +1,35 @@
+<!DOCTYPE html><meta charset=utf-8><title>LargeGraphs · Local benchmark</title>
+<style>body{color:#daebff;background:#101e32;font:16px system-ui}iframe{display:block;background:white;transform-origin:top left;transform:scale(.55);border:0}</style>
+<h2>LargeGraphs.jl · system comparison</h2><p id="gpu"></p><pre id="log"></pre><main></main>
+<script src="host.js"></script><script>
+const renderer=(()=>{const g=document.createElement('canvas').getContext('webgl2');return g?.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})();
+const env={renderer,dpr:devicePixelRatio,ua:navigator.userAgent,cores:navigator.hardwareConcurrency};
+document.querySelector('#gpu').textContent=renderer;
+const log=document.querySelector('#log'), main=document.querySelector('main');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function execute(job){
+ const f=document.createElement('iframe');f.width=1200;f.height=800;
+ let guard;
+ try{
+   const run=async()=>{
+     if(job.track==="host")return host(f,job);
+     const loaded=new Promise(r=>f.onload=r);
+     f.src='/trial.html';main.append(f);await loaded;
+     return f.contentWindow.start(job);
+   };
+   return await Promise.race([run(),new Promise((_,reject)=>guard=setTimeout(()=>reject(Error('timeout')),60000))]);
+ }catch(e){return {error:String(e).slice(0,300),stack:String(e.stack).slice(0,420)}}
+ finally{clearTimeout(guard);f.remove()}
+}
+async function go(){
+  while(true){
+    const job=await (await fetch('/next',{cache:'no-store'})).json();
+    if(!job){log.textContent='Ready · waiting for local jobs';await sleep(650);continue}
+    log.textContent=[job.run,job.track,job.n,job.method,'round '+job.i].join('  ·  ');
+    const result=await execute(job);
+    const resp=await fetch('/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...job,...result,env})});
+    if(!resp.ok)throw Error('result rejected');
+  }
+}
+go().catch(e=>log.textContent=String(e));
+</script>

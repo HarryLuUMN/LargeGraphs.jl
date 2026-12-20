@@ -1,0 +1,16 @@
+pyvis==0.3.2
+ipysigma==0.24.6
+anywidget==0.9.21
+ipywidgets==8.1.8
+networkx==3.5
+cosmograph==0.5.3
+pyarrow==21.0.0
+holoviews==1.23.2
+datashader==0.19.1
+bokeh==3.10.2
+pandas==2.3.3
+numpy==2.4.6
+scipy==1.16.3
+numba==0.65.0
+pillow==11.1.0
+matplotlib==3.10.8
