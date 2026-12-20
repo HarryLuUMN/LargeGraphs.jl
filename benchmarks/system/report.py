@@ -23,6 +23,7 @@ def session(folder, phase):
                          q1=quant(vals,.25),q3=quant(vals,.75),p95=quant(vals,.95)))
     results={}
     for n,by in values.items():
+        if LG not in by or len(by)<=1:continue
         a=by.pop(LG)
         best=min(by,key=lambda k:median(by[k]))
         b=by[best]
@@ -39,18 +40,24 @@ def session(folder, phase):
 
 def data(root):
     ss=[];d={}
-    for phase in ['base','final']:
+    for phase in ['base','final','repeat']:
+        if not (root/phase/'SHA256SUMS').exists():continue
         records,comp=session(root/phase,phase)
         d[phase]=comp;ss.extend(records)
     table(root/'sessions.csv',ss)
     for r in csv.DictReader((root/'comparison.csv').open()):
         key=r['track'],int(r['n']),r['metric']
         d[r['phase']][key]={k:(v if k=='best' else float(v)) for k,v in r.items() if k not in ['phase','track','n','metric']}
+    # Replace a whole incomplete size including every comparator, never one trial.
+    for key,v in d.get('repeat',{}).items():
+        if key in d['final']:raise ValueError(f'Valid original already exists for {key}')
+        d['final'][key]=v
     cards=[]
     for (track,n,metric),r in sorted(d['final'].items()):
         b=d['base'].get((track,n,metric))
         def fmt(v):return '' if v is None else round(v,4)
-        cards.append(dict(track=track,n=n,metric=metric,baseline_ms=fmt(b and b['lg']),final_ms=fmt(r['lg']),
+        cards.append(dict(track=track,n=n,metric=metric,
+            source='repeat' if (track,n,metric) in d.get('repeat',{}) else 'final',baseline_ms=fmt(b and b['lg']),final_ms=fmt(r['lg']),
             self_speedup=fmt(b and b['lg']/r['lg']),frozen_best=b['best'] if b else '',
             frozen_best_ms=fmt(b and b['best_ms']),against_frozen=fmt(b and b['best_ms']/r['lg']),
             current_best=r['best'],current_best_ms=fmt(r['best_ms']),against_current=fmt(r['ratio']),
@@ -98,7 +105,8 @@ def draw(root,d,pilot=False):
             ax.annotate(f'{ys[-1]:.1f}',(100,ys[-1]),xytext=(105,levels[i]),textcoords='data',color=colors[i],weight='bold',va='center',fontsize=10,
                         arrowprops=dict(arrowstyle='-',lw=.8,color=colors[i]),annotation_clip=False)
     fig.text(.065,.048,'Candidate run in isolation. Competitor results come from the frozen first batch. These results are provisional.' if pilot else 'Seven measured rounds per size. The session sum is exploratory. Cora, Facebook and the million-node graph are tabulated separately.',size=9.5,color='#45576b')
-    fig.text(.065,.023,'Rival points are the fastest complete external median at each size. The winner can change between points. All axes are linear.',size=9.5,color='#45576b')
+    note=' The 25k block was repeated after a timeout.' if 'repeat' in d else ''
+    fig.text(.065,.023,'Rival points are the fastest complete external median at each size. Axes are linear.'+note,size=9.5,color='#45576b')
     for ext in ['png','svg']:
         fig.savefig(root/('performance.'+ext),dpi=165,facecolor='white')
     plt.close(fig)
@@ -108,6 +116,8 @@ def results(root,d):
     def item(x):return f"{x['best']} {x['best_ms']:.2f}"
     name={2708:'Cora',4039:'Facebook'}
     lines=['# Complete measurements','','Median milliseconds, lower is faster. Ratios are reference time divided by the new LargeGraphs time. Above 1 favors LargeGraphs.','']
+    if 'repeat' in d:
+        lines+=['The initial 25,000-vertex fixed run timed out for LargeGraphs. Its raw data remain in the final snapshot. All fixed results for that size below use a fresh, full rerun of all ten adapters, available in [repeat](repeat).','']
     for track,metric,heading in [('fixed','first','First readable frame'),('fixed','pan','Pan'),('fixed','zoom','Zoom'),
           ('fixed','session','First frame and six camera updates'),('host','total','Notebook-style delivery'),
           ('live','drag','Pinned update'),('live','total','Initialization and 12 pinned frames'),

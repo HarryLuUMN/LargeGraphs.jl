@@ -134,16 +134,24 @@ hardware and round order may induce dependence. Never use this as proof of globa
 significance. A large, repeatable lead must hold in both the frozen and final
 comparisons. One-shot capacity results do not establish repeatability.
 
-## Reporting
+## Recovery and image checks
 
-Run `venv/bin/python "$B/report.py" results` after the summary has been
-generated for both sealed phases. The scorecard compares each timing
-with its previous version, the fastest frozen external median and the
-fastest current external median. The exploratory session total adds all
-six camera timings to the first frame within the same trial. It does
-not include harness waits, validation or think time. The chart uses
-linear axes and the regular preferential attachment series only.
+Run the following in the scratch directory after sealing a rerun that
+contains a missing LargeGraphs series at 25,000 vertices. Keep the original
+failure. The report only accepts a full replacement block, including every
+rival. To reproduce other reruns without missing data, omit the repeat phase.
 
-To reproduce the tuning chart from this checkout, run
-`venv/bin/python "$B/pilot.py" "$B/../results/system"`. The tuning chart
-uses a separate set of LargeGraphs trials in isolation.
+```sh
+python3 "$B/repeat_size.py" final-fixed 25000 repeat-fixed
+python3 "$B/chain.py" repeat-fixed
+python3 "$B/freeze.py" repeat repeat-fixed
+python3 "$B/summary.py" results base final repeat
+venv/bin/python "$B/report.py" results
+sh "$B/verify-viewer.sh"
+```
+
+The verifier adds checks after the timed runs. It compares every accelerated
+camera view against the CPU renderer, including clipped views, fractional
+offsets, panning in both dimensions and an exact round trip. It also requires
+visible markers and edges after a live simulation step. Each record in
+`verify-view/samples.jsonl` stores the rendering backend and pixel errors.
