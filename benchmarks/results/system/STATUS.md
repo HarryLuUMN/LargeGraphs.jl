@@ -1,9 +1,8 @@
-## Leaders · 2026-12-20T08:09:00-06:00
+## Corrected · 2026-12-20T08:09:00-06:00
 
 | Batch | Records |
 |---|---:|
-| leaders-fixed | 312 / 312 |
-| leaders-capacity | 52 / 52 |
+| corrected-fixed | 66 / 220 |
 
 <!-- followup --># LargeGraphs system benchmark
 
