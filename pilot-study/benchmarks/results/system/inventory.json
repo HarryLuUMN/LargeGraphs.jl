@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "browser": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "dpr": 2,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "cores": 14
+  },
+  "snapshots": [
+    {
+      "phase": "base",
+      "records": 920,
+      "measured": 770,
+      "warmups": 134,
+      "failed": 2,
+      "skipped": 14,
+      "viewer": "243abf855d23710bb93943b3cc54bfd55eab6ce82691f26ee024b7fbf71c46db",
+      "manifest": "ed5d0dfd95e602133256fda003ebb986579ad9dd07a9ed75c275d3932d111bfd"
+    },
+    {
+      "phase": "final",
+      "records": 1160,
+      "measured": 976,
+      "warmups": 174,
+      "failed": 3,
+      "skipped": 7,
+      "viewer": "2f5061232105cc99832daaf18d330aece53d8c0d6a443cd393b8d837a91c7992",
+      "manifest": "18e19465d9a1e8f042649fe847df8107aaf95fed5b3fc1ff43af5889947e31f7"
+    },
+    {
+      "phase": "repeat",
+      "records": 80,
+      "measured": 70,
+      "warmups": 10,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "2f5061232105cc99832daaf18d330aece53d8c0d6a443cd393b8d837a91c7992",
+      "manifest": "43f3ef6196c37efc0f88d8d68e9d64001481466aceb56275f25df96b8fbb8508"
+    },
+    {
+      "phase": "scale",
+      "records": 32,
+      "measured": 28,
+      "warmups": 4,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "2f5061232105cc99832daaf18d330aece53d8c0d6a443cd393b8d837a91c7992",
+      "manifest": "5e857690dc09ff7b206867f10a60907d6d914cf4a2d2b6bc90015a69c8ab5711"
+    },
+    {
+      "phase": "order",
+      "records": 220,
+      "measured": 200,
+      "warmups": 20,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "2f5061232105cc99832daaf18d330aece53d8c0d6a443cd393b8d837a91c7992",
+      "manifest": "ef89b80591a4b4297fe89978e02f93e9621821d8f0a71362ba303d9d368b6a1f"
+    },
+    {
+      "phase": "leaders",
+      "records": 364,
+      "measured": 336,
+      "warmups": 28,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "2f5061232105cc99832daaf18d330aece53d8c0d6a443cd393b8d837a91c7992",
+      "manifest": "cada41913f3abe69b7f81643c9678305a125dae818d6e2c95831e453da8fbe35"
+    },
+    {
+      "phase": "corrected",
+      "records": 220,
+      "measured": 200,
+      "warmups": 20,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "d8f1691d973bc0dacb2379f8d46ffcdf30e4d27cb289cf4901339d5a7e03ffaf",
+      "manifest": "49cd603597dd8e9b5d4d761c9401e5a7db078e60b735457e6185823b0958c8fb"
+    },
+    {
+      "phase": "detail",
+      "records": 220,
+      "measured": 200,
+      "warmups": 20,
+      "failed": 0,
+      "skipped": 0,
+      "viewer": "ae32fbce9a60edb66e263f746801b20b9c2ec6b161772cde3dc3eafb2504784c",
+      "manifest": "db060f914d0312814493598ba634eb28ecbd5a527aa7e4e32a703288c1b06db0"
+    }
+  ],
+  "records": 3216,
+  "measured": 2780,
+  "image_replays": 14,
+  "camera_views_per_build": 54
+}

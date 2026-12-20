@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="680" viewBox="0 0 1340 680" role="img">
+<title>Where rendering time changed</title>
+<desc>Same layout, viewport and output size   /   Lower is faster</desc>
+<rect width="1340" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<text x="42" y="52" font-size="32" fill="#142940" font-weight="700" text-anchor="start">Where rendering time changed</text>
+<text x="42" y="86" font-size="18" fill="#455770" font-weight="400" text-anchor="start">Same layout, viewport and output size   /   Lower is faster</text>
+<g transform="translate(0 0)">
+<text x="50" y="137" font-size="21" fill="#142940" font-weight="700" text-anchor="start">Skia rendering by input format  (ms)</text>
+<path d="M105 444L635 444" fill="none" stroke="#8597ac" stroke-width="1" />
+<text x="93" y="449" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">0</text>
+<path d="M105 388L635 388" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="93" y="393" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">150</text>
+<path d="M105 332L635 332" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="93" y="337" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">300</text>
+<path d="M105 276L635 276" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="93" y="281" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">450</text>
+<path d="M105 220L635 220" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="93" y="225" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">600</text>
+<path d="M105 164L635 164" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="93" y="169" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">750</text>
+<text x="105" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">0</text>
+<text x="211" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">20k</text>
+<text x="317" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">40k</text>
+<text x="423" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">60k</text>
+<text x="529" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">80k</text>
+<text x="635" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">100k</text>
+<text x="370" y="498" font-size="15" fill="#42546a" font-weight="500" text-anchor="middle">Vertices</text>
+<polyline points="110.3,440.06 118.25,439.59 131.5,437.35 158,433.52 237.5,424.53 370,408.27 635,380.33" fill="none" stroke="#a95107" stroke-width="2.5" stroke-dasharray="7 4"/>
+<circle cx="110.3" cy="440.06" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="118.25" cy="439.59" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="131.5" cy="437.35" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="158" cy="433.52" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="237.5" cy="424.53" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="370" cy="408.27" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="635" cy="380.33" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<path d="M69 562L93 562" fill="none" stroke="#a95107" stroke-width="2.5" stroke-dasharray="7 4"/>
+<text x="101" y="567" font-size="15" fill="#354b63" font-weight="400" text-anchor="start">Packed</text>
+<polyline points="110.3,439.68 118.25,437.71 131.5,433.81 158,425.98 237.5,402.48 370,372.05 635,294.53" fill="none" stroke="#00846a" stroke-width="2.5" />
+<circle cx="110.3" cy="439.68" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="118.25" cy="437.71" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="131.5" cy="433.81" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="158" cy="425.98" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="237.5" cy="402.48" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="370" cy="372.05" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<circle cx="635" cy="294.53" r="4" fill="#00846a" stroke="white" stroke-width="1.25"/>
+<path d="M449 534L473 534" fill="none" stroke="#00846a" stroke-width="2.5" />
+<text x="481" y="539" font-size="15" fill="#354b63" font-weight="400" text-anchor="start">New JSON</text>
+<polyline points="110.3,434.92 118.25,430.77 131.5,424.75 158,412.46 237.5,373.12 370,317.44 635,188.12" fill="none" stroke="#576477" stroke-width="2.5" />
+<circle cx="110.3" cy="434.92" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="118.25" cy="430.77" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="131.5" cy="424.75" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="158" cy="412.46" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="237.5" cy="373.12" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="370" cy="317.44" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="635" cy="188.12" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<path d="M259 534L283 534" fill="none" stroke="#576477" stroke-width="2.5" />
+<text x="291" y="539" font-size="15" fill="#354b63" font-weight="400" text-anchor="start">Previous</text>
+<polyline points="110.3,440.42 118.25,439.96 131.5,438.4 158,434.96 237.5,426.1 370,411.46 635,389" fill="none" stroke="#005bd2" stroke-width="4" />
+<circle cx="110.3" cy="440.42" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="118.25" cy="439.96" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="131.5" cy="438.4" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="158" cy="434.96" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="237.5" cy="426.1" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="370" cy="411.46" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<circle cx="635" cy="389" r="5.1" fill="#005bd2" stroke="white" stroke-width="1.25"/>
+<path d="M69 534L93 534" fill="none" stroke="#005bd2" stroke-width="4" />
+<text x="101" y="539" font-size="15" fill="#005bd2" font-weight="700" text-anchor="start">LargeGraphs.jl</text>
+</g>
+<g transform="translate(0 0)">
+<text x="705" y="137" font-size="21" fill="#142940" font-weight="700" text-anchor="start">Julia export plus opening the file  (ms)</text>
+<path d="M760 444L1290 444" fill="none" stroke="#8597ac" stroke-width="1" />
+<text x="748" y="449" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">0</text>
+<path d="M760 388L1290 388" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="748" y="393" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">250</text>
+<path d="M760 332L1290 332" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="748" y="337" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">500</text>
+<path d="M760 276L1290 276" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="748" y="281" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">750</text>
+<path d="M760 220L1290 220" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="748" y="225" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">1k</text>
+<path d="M760 164L1290 164" fill="none" stroke="#dce5ef" stroke-width="1" />
+<text x="748" y="169" font-size="14" fill="#42546a" font-weight="400" text-anchor="end">1.25k</text>
+<text x="760" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">0</text>
+<text x="866" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">20k</text>
+<text x="972" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">40k</text>
+<text x="1078" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">60k</text>
+<text x="1184" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">80k</text>
+<text x="1290" y="470" font-size="15" fill="#42546a" font-weight="400" text-anchor="middle">100k</text>
+<text x="1025" y="498" font-size="15" fill="#42546a" font-weight="500" text-anchor="middle">Vertices</text>
+<polyline points="765.3,432.41 773.25,427.24 786.5,418.89 813,408.19 892.5,372.58 1025,308.54 1290,185.42" fill="none" stroke="#576477" stroke-width="2.5" />
+<circle cx="765.3" cy="432.41" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="773.25" cy="427.24" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="786.5" cy="418.89" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="813" cy="408.19" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="892.5" cy="372.58" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="1025" cy="308.54" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<circle cx="1290" cy="185.42" r="4" fill="#576477" stroke="white" stroke-width="1.25"/>
+<path d="M914 534L938 534" fill="none" stroke="#576477" stroke-width="2.5" />
+<text x="946" y="539" font-size="15" fill="#354b63" font-weight="400" text-anchor="start">Previous</text>
+<polyline points="765.3,436.37 773.25,436.19 786.5,433.92 813,430.71 892.5,421.11 1025,408.77 1290,383.21" fill="none" stroke="#a95107" stroke-width="2.5" />
+<circle cx="765.3" cy="436.37" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="773.25" cy="436.19" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="786.5" cy="433.92" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="813" cy="430.71" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="892.5" cy="421.11" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="1025" cy="408.77" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<circle cx="1290" cy="383.21" r="4" fill="#a95107" stroke="white" stroke-width="1.25"/>
+<path d="M724 534L748 534" fill="none" stroke="#a95107" stroke-width="2.5" />
+<text x="756" y="539" font-size="15" fill="#354b63" font-weight="400" text-anchor="start">Packed</text>
+</g>
+<path d="M42 623L1298 623" fill="none" stroke="#dde4ed" stroke-width="1" />
+<text x="42" y="653" font-size="15" fill="#455770" font-weight="400" text-anchor="start">Previous uses the original JSON viewer. The right panel sums two separately timed stages in each trial. Both panels use linear axes.</text>
+</g></svg>

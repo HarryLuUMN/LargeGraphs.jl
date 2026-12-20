@@ -1,0 +1,13 @@
+phase,track,planned,measured,warmup,failed,skipped
+base,capacity,8,4,4,0,0
+base,fixed,480,406,58,2,14
+base,host,144,120,24,0,0
+base,live,48,40,8,0,0
+base,pipeline,240,200,40,0,0
+final,capacity,8,4,4,0,0
+final,direct,240,200,39,1,0
+final,fixed,480,412,59,2,7
+final,host,144,120,24,0,0
+final,live,48,40,8,0,0
+final,pipeline,240,200,40,0,0
+repeat,fixed,80,70,10,0,0

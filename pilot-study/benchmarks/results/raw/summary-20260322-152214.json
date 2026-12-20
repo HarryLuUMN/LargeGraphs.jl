@@ -1,0 +1,82 @@
+[
+    {
+        "samples_ms": [
+            135.022958,
+            131.869167,
+            135.713208
+        ],
+        "scenario": "smoke_erdos_renyi",
+        "backend": "LargeGraphs",
+        "max_ms": 135.713208,
+        "min_ms": 131.869167,
+        "edges": 222,
+        "trimmed_mean_ms": 135.022958,
+        "artifact_bytes": 63219,
+        "sample_count": 3,
+        "nodes": 120,
+        "mean_ms": 134.20177766666666,
+        "median_ms": 135.022958,
+        "std_ms": 2.04936957557936,
+        "cv_pct": 1.52708079670124
+    },
+    {
+        "samples_ms": [
+            53.045292,
+            53.216833,
+            52.855083
+        ],
+        "scenario": "smoke_erdos_renyi",
+        "backend": "GraphMakie",
+        "max_ms": 53.216833,
+        "min_ms": 52.855083,
+        "edges": 222,
+        "trimmed_mean_ms": 53.045292,
+        "artifact_bytes": 445905,
+        "sample_count": 3,
+        "nodes": 120,
+        "mean_ms": 53.03906933333334,
+        "median_ms": 53.045292,
+        "std_ms": 0.18095526190286224,
+        "cv_pct": 0.3411735239274602
+    },
+    {
+        "samples_ms": [
+            336.053333,
+            335.915625,
+            340.834708
+        ],
+        "scenario": "smoke_preferential_attachment",
+        "backend": "LargeGraphs",
+        "max_ms": 340.834708,
+        "min_ms": 335.915625,
+        "edges": 885,
+        "trimmed_mean_ms": 336.053333,
+        "artifact_bytes": 124575,
+        "sample_count": 3,
+        "nodes": 180,
+        "mean_ms": 337.60122199999995,
+        "median_ms": 336.053333,
+        "std_ms": 2.80112739043817,
+        "cv_pct": 0.829714825628851
+    },
+    {
+        "samples_ms": [
+            132.329083,
+            130.814333,
+            131.464458
+        ],
+        "scenario": "smoke_preferential_attachment",
+        "backend": "GraphMakie",
+        "max_ms": 132.329083,
+        "min_ms": 130.814333,
+        "edges": 885,
+        "trimmed_mean_ms": 131.464458,
+        "artifact_bytes": 2736298,
+        "sample_count": 3,
+        "nodes": 180,
+        "mean_ms": 131.53595800000002,
+        "median_ms": 131.464458,
+        "std_ms": 0.7599020187662312,
+        "cv_pct": 0.5777142846112323
+    }
+]

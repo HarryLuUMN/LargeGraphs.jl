@@ -1,0 +1,260 @@
+[
+    {
+        "scenario": "smoke_erdos_renyi",
+        "backend": "LargeGraphs",
+        "family": "erdos_renyi",
+        "realized_density": 0.031092436974789917,
+        "nodes": 120,
+        "artifact_bytes": 34548,
+        "total_ms": {
+            "median": 136.65070799999998,
+            "std": 1.2861168891567838,
+            "cv_pct": 0.9422083552142276,
+            "max": 137.704542,
+            "min": 135.145541,
+            "samples": [
+                137.704542,
+                136.65070799999998,
+                135.145541
+            ],
+            "sample_count": 3,
+            "mean": 136.50026366666665,
+            "trimmed_mean": 136.65070799999998
+        },
+        "stages_ms": {
+            "assemble_ms": {
+                "median": 0.029792,
+                "std": 0.0037529285009620596,
+                "cv_pct": 13.129779012112161,
+                "max": 0.031583,
+                "min": 0.024375,
+                "samples": [
+                    0.024375,
+                    0.029792,
+                    0.031583
+                ],
+                "sample_count": 3,
+                "mean": 0.028583333333333332,
+                "trimmed_mean": 0.029792
+            },
+            "layout_ms": {
+                "median": 134.370791,
+                "std": 1.0829822076443978,
+                "cv_pct": 0.8093738337101243,
+                "max": 134.487792,
+                "min": 132.55625,
+                "samples": [
+                    134.487792,
+                    134.370791,
+                    132.55625
+                ],
+                "sample_count": 3,
+                "mean": 133.80494433333334,
+                "trimmed_mean": 134.370791
+            },
+            "export_ms": {
+                "median": 2.557708,
+                "std": 0.4804935943516834,
+                "cv_pct": 18.018041319113827,
+                "max": 3.192375,
+                "min": 2.250125,
+                "samples": [
+                    3.192375,
+                    2.250125,
+                    2.557708
+                ],
+                "sample_count": 3,
+                "mean": 2.666736,
+                "trimmed_mean": 2.557708
+            }
+        },
+        "configured_density": 0.03,
+        "edges": 222
+    },
+    {
+        "scenario": "smoke_erdos_renyi",
+        "backend": "GraphMakie",
+        "family": "erdos_renyi",
+        "realized_density": 0.031092436974789917,
+        "nodes": 120,
+        "artifact_bytes": 445905,
+        "total_ms": {
+            "median": 53.855374999999995,
+            "std": 0.2983206552090122,
+            "cv_pct": 0.5541484396467425,
+            "max": 54.121166,
+            "min": 53.525667,
+            "samples": [
+                53.525667,
+                54.121166,
+                53.855374999999995
+            ],
+            "sample_count": 3,
+            "mean": 53.83406933333333,
+            "trimmed_mean": 53.855374999999995
+        },
+        "stages_ms": {
+            "export_ms": {
+                "median": 42.199375,
+                "std": 0.3215352378594516,
+                "cv_pct": 0.7633112963082871,
+                "max": 42.400709,
+                "min": 41.771125,
+                "samples": [
+                    41.771125,
+                    42.199375,
+                    42.400709
+                ],
+                "sample_count": 3,
+                "mean": 42.12373633333333,
+                "trimmed_mean": 42.199375
+            },
+            "plot_ms": {
+                "median": 11.754542,
+                "std": 0.23667967417376654,
+                "cv_pct": 2.0211182224601685,
+                "max": 11.921791,
+                "min": 11.454666,
+                "samples": [
+                    11.754542,
+                    11.921791,
+                    11.454666
+                ],
+                "sample_count": 3,
+                "mean": 11.710333,
+                "trimmed_mean": 11.754542
+            }
+        },
+        "configured_density": 0.03,
+        "edges": 222
+    },
+    {
+        "scenario": "smoke_preferential_attachment",
+        "backend": "LargeGraphs",
+        "family": "preferential_attachment",
+        "realized_density": 0.05493482309124767,
+        "nodes": 180,
+        "artifact_bytes": 95907,
+        "total_ms": {
+            "median": 311.94029099999995,
+            "std": 2.2881070175232203,
+            "cv_pct": 0.731381632634938,
+            "max": 315.44975,
+            "min": 311.151583,
+            "samples": [
+                311.94029099999995,
+                311.151583,
+                315.44975
+            ],
+            "sample_count": 3,
+            "mean": 312.84720799999997,
+            "trimmed_mean": 311.94029099999995
+        },
+        "stages_ms": {
+            "assemble_ms": {
+                "median": 0.051625,
+                "std": 0.005567184776288044,
+                "cv_pct": 10.729095839081193,
+                "max": 0.057583,
+                "min": 0.046458,
+                "samples": [
+                    0.046458,
+                    0.057583,
+                    0.051625
+                ],
+                "sample_count": 3,
+                "mean": 0.051888666666666666,
+                "trimmed_mean": 0.051625
+            },
+            "layout_ms": {
+                "median": 305.349208,
+                "std": 2.240617020281326,
+                "cv_pct": 0.7309463057449287,
+                "max": 309.120875,
+                "min": 305.139334,
+                "samples": [
+                    305.349208,
+                    305.139334,
+                    309.120875
+                ],
+                "sample_count": 3,
+                "mean": 306.5364723333334,
+                "trimmed_mean": 305.349208
+            },
+            "export_ms": {
+                "median": 6.27725,
+                "std": 0.29540972940477117,
+                "cv_pct": 4.7198745935916175,
+                "max": 6.544625,
+                "min": 5.954666,
+                "samples": [
+                    6.544625,
+                    5.954666,
+                    6.27725
+                ],
+                "sample_count": 3,
+                "mean": 6.258847,
+                "trimmed_mean": 6.27725
+            }
+        },
+        "configured_density": 0.03,
+        "edges": 885
+    },
+    {
+        "scenario": "smoke_preferential_attachment",
+        "backend": "GraphMakie",
+        "family": "preferential_attachment",
+        "realized_density": 0.05493482309124767,
+        "nodes": 180,
+        "artifact_bytes": 2736298,
+        "total_ms": {
+            "median": 137.496875,
+            "std": 29.896463620835195,
+            "cv_pct": 19.3351244855153,
+            "max": 189.14366700000002,
+            "min": 137.227125,
+            "samples": [
+                137.227125,
+                189.14366700000002,
+                137.496875
+            ],
+            "sample_count": 3,
+            "mean": 154.62255566666667,
+            "trimmed_mean": 137.496875
+        },
+        "stages_ms": {
+            "export_ms": {
+                "median": 109.825875,
+                "std": 12.960962396830203,
+                "cv_pct": 11.106063220178141,
+                "max": 131.651708,
+                "min": 108.627458,
+                "samples": [
+                    108.627458,
+                    131.651708,
+                    109.825875
+                ],
+                "sample_count": 3,
+                "mean": 116.70168033333334,
+                "trimmed_mean": 109.825875
+            },
+            "plot_ms": {
+                "median": 28.599667,
+                "std": 16.955414843493873,
+                "cv_pct": 44.71261460726269,
+                "max": 57.491959,
+                "min": 27.671,
+                "samples": [
+                    28.599667,
+                    57.491959,
+                    27.671
+                ],
+                "sample_count": 3,
+                "mean": 37.920875333333335,
+                "trimmed_mean": 28.599667
+            }
+        },
+        "configured_density": 0.03,
+        "edges": 885
+    }
+]

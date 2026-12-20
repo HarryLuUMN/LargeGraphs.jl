@@ -1,0 +1,5 @@
+phase,n,rounds,enter_2x_ms,next_2_25x_ms,next_2_5x_ms
+detail-before,1000,12,1.5,1.65,1.3
+detail-before,2708,12,1.8,1.7,1.7
+detail-after,1000,12,5.3,4.9,4.65
+detail-after,2708,12,4.85,4.4,4.25

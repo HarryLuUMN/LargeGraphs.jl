@@ -1,0 +1,27 @@
+phase,track,n,method,trial,reason
+base,fixed,100000,Cytoscape,0,Error: timeout
+base,fixed,100000,G6,0,renderer exited
+base,fixed,100000,Cytoscape,1,not run after timeout or renderer exit
+base,fixed,100000,G6,1,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,2,not run after timeout or renderer exit
+base,fixed,100000,G6,2,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,3,not run after timeout or renderer exit
+base,fixed,100000,G6,3,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,4,not run after timeout or renderer exit
+base,fixed,100000,G6,4,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,5,not run after timeout or renderer exit
+base,fixed,100000,G6,5,not run after timeout or renderer exit
+base,fixed,100000,G6,6,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,6,not run after timeout or renderer exit
+base,fixed,100000,G6,7,not run after timeout or renderer exit
+base,fixed,100000,Cytoscape,7,not run after timeout or renderer exit
+final,direct,1000,LargeGraphs,0,Error: timeout
+final,fixed,25000,LargeGraphs,7,Error: timeout
+final,fixed,100000,G6,0,renderer exited
+final,fixed,100000,G6,1,not run after timeout or renderer exit
+final,fixed,100000,G6,2,not run after timeout or renderer exit
+final,fixed,100000,G6,3,not run after timeout or renderer exit
+final,fixed,100000,G6,4,not run after timeout or renderer exit
+final,fixed,100000,G6,5,not run after timeout or renderer exit
+final,fixed,100000,G6,6,not run after timeout or renderer exit
+final,fixed,100000,G6,7,not run after timeout or renderer exit

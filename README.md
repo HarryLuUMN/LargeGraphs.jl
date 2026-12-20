@@ -8,7 +8,7 @@
 
 Build interactive graphs in Julia, drag nodes in a live force layout, and share a self-contained HTML file that runs offline.
 
-[Quick start](#quick-start) · [Interactive notebook](examples/PackedGraphs.ipynb) · [Million-node demo](examples/million/MillionGraphs.ipynb) · [Benchmark data](benchmarks/results/cross/tables.md) · [API](docs/src/api.md)
+[Quick start](#quick-start) · [Interactive notebook](examples/PackedGraphs.ipynb) · [Million-node demo](examples/million/MillionGraphs.ipynb) · [Frozen pilot study](pilot-study/) · [Benchmark data](benchmarks/results/cross/tables.md) · [API](docs/src/api.md)
 
 ## Benchmarks
 

@@ -1,0 +1,2 @@
+run,n,rgb_mae,node_density_corr,edge_density_corr,node_area_ratio,edge_area_ratio
+final-capacity,1000000,0.06768646091222763,0.9999840301860906,0.9999266133340394,1.0000331068822588,1.0006687128135663
