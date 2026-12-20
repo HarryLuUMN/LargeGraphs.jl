@@ -1,6 +1,6 @@
 # LargeGraphs system benchmark
 
-**Running · 776 of 1,160 planned records** · 2026-12-20T07:47:02-06:00
+**Running · 860 of 1,160 planned records** · 2026-12-20T07:47:54-06:00
 
 [Baseline](base) frozen in `7d14fdd` · [Candidate](pilot) in `c5effc7` · [Current raw JSONL](final) · [Protocol](../../system/README.md)
 
@@ -13,7 +13,7 @@ Files under `final/` remain provisional until the SHA256 manifest is published.
 | pipeline | 240 / 240 | 240 | 0 |
 | live | 48 / 48 | 48 | 0 |
 | capacity | 8 / 8 | 8 | 0 |
-| host | 0 / 144 | 0 | 0 |
+| host | 84 / 144 | 84 | 0 |
 | direct | 0 / 240 | 0 | 0 |
 
 ## Completed graph sizes
@@ -36,6 +36,8 @@ Medians in milliseconds. A ratio above 1 favors LargeGraphs. Only complete measu
 | live · drag | 4,039 | 15.20 | 5.50 | D3 18.90 | 3.44× | 1 |
 | live · drag | 10,000 | 10.35 | 6.00 | D3 41.50 | 6.92× | 1 |
 | capacity · first | 1,000,000 | 250.90 | 47.80 | GraphWaGu 186.40 | 3.90× | 3 |
+| host · total | 1,000 | 14.60 | 13.70 | PyVis 132.00 | 9.64× | 5 |
+| host · total | 2,708 | 15.40 | 13.30 | GraphMakie 117.00 | 8.80× | 5 |
 
 ## Candidate screening
 
