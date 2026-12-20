@@ -166,3 +166,22 @@ The one-sided sign tail counts rounds in which every qualifying rival took
 more than 1.25 times as long. Holm adjustments cover graph sizes within each
 track and metric. The analysis is exploratory, with no adjustment across
 metrics. Shared hardware, order and calibration can make rounds dependent.
+
+## Testing order effects
+
+Rotating the starting adapter changes its position but largely preserves its
+predecessor. The order sensitivity check keeps the same code, graphs and
+timers. It uses a Williams design. For each graph, ten measured rounds put
+each adapter in every position once. Each ordered pair of distinct adapters
+appears once as neighbors within a round. Round zero is a separate warmup.
+This follow-up targets the two graphs where first-frame times changed most
+between isolated and mixed execution. It does not replace the original runs.
+
+```sh
+python3 "$B/balanced.py" final-fixed order-fixed 4039 10000
+python3 "$B/chain.py" order-fixed --continue
+python3 "$B/freeze.py" order order-fixed
+mkdir order-results
+ln -s ../results/order order-results/order
+python3 "$B/summary.py" order-results order
+```
