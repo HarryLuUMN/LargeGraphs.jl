@@ -1,6 +1,14 @@
-# LargeGraphs system benchmark
+## Repeat · 2026-12-20T07:52:44-06:00
 
-**Verifying results · 1,160 of 1,160 planned records** · 2026-12-20T07:52:39-06:00
+The last 25k LargeGraphs trial timed out. The next D3 trial stalled before loading its frame. The original record stays in final. A fresh all-system block for this size is being recorded separately.
+
+| Batch | Records |
+|---|---:|
+| repeat-fixed | 5 / 80 |
+
+<!-- followup --># LargeGraphs system benchmark
+
+**Initial rerun complete · 1,160 of 1,160 planned records** · 2026-12-20T07:52:39-06:00
 
 [Baseline](base) frozen in `7d14fdd` · [Candidate](pilot) in `c5effc7` · [Current raw JSONL](final) · [Protocol](../../system/README.md)
 
