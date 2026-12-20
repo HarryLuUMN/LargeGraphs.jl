@@ -13,8 +13,8 @@ function cairo_frame(g, xy)
     colorbuffer(f)
 end
 
-function compare(n, out, samples)
-    g = build_graph(Scenario("pa", :preferential_attachment, n, 3/n, 55))
+function compare(g, out, samples)
+    n = nv(g)
     config = SigmaConfig(width="1200px",height="800px")
     for i in 0:samples
         path = joinpath(out, "$n-$i.html")
@@ -42,7 +42,27 @@ function compare(n, out, samples)
     end
 end
 
+function edge_list(path)
+    g = SimpleGraph(0)
+    ids = Dict{Int,Int}()
+    for line in eachline(path)
+        isempty(strip(line)) && continue
+        a,b = parse.(Int, split(line))
+        for id in (a,b)
+            if !haskey(ids,id)
+                add_vertex!(g)
+                ids[id] = nv(g)
+            end
+        end
+        a == b || add_edge!(g, ids[a], ids[b])
+    end
+    g
+end
+
 out = mkpath(ARGS[1])
-for n in (isempty(ARGS[2:end]) ? [1000,2500,5000,10000,25000,50000,100000] : parse.(Int,ARGS[2:end]))
-    compare(n,out,3)
+cases = length(ARGS) == 1 ? string.([1000,2500,5000,10000,25000,50000,100000]) : ARGS[2:end]
+for spec in cases
+    n = tryparse(Int,spec)
+    g = isnothing(n) ? edge_list(spec) : build_graph(Scenario("pa", :preferential_attachment, n, 3/n, 55))
+    compare(g,out,3)
 end
