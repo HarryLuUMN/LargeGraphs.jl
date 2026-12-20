@@ -257,6 +257,10 @@ solver, or `:direct` to evaluate every pair with synchronous updates.
 The [visualization benchmarks](benchmarks/results/visualization.md) cover
 layout, assembly, export and offline canvas drawing. The speedup depends on
 graph size, the thread count and the rendering stage.
+The [same-host rendering study](benchmarks/results/frames/paired/README.md)
+compares the old and new offline viewer against GraphMakie with CairoMakie,
+GLMakie and WGLMakie. It reports separate offscreen and Chromium timings,
+P95 values and paired bootstrap intervals across nine graphs.
 The [offline canvas comparison](benchmarks/results/frames/batched/README.md)
 includes seven graph sizes, two real networks, a million-node capacity test
 and a breakdown of the time saved by each rendering change.
