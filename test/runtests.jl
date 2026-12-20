@@ -628,3 +628,24 @@ end
     @test all(p -> max(abs(p[1]), abs(p[2])) <= 3.0, result)
     @test length(unique(result)) == n
 end
+
+@testset "Typed HTML payload" begin
+    a = NodeSpec("α"; x=1/3, label="", color="")
+    b = NodeSpec("b"; size=1/3, label="</script>", color="#ffeedd")
+    e = EdgeSpec("α","b"; size=0.25, id="e1", label="edge")
+    graph = assemble_graph([a,b], [e])
+    for attributes in (false, true)
+        if attributes
+            a.attributes["x"] = 42
+            e.attributes["nested"] = (score=1/3,)
+        end
+        html = sprint(show, MIME"text/html"(), graph)
+        json = match(r"<script type=\"application/json\"[^>]*>(.*?)</script>"s, html).captures[1]
+        decoded = LargeGraphs.JSON3.read(json, Dict{String,Any})
+        @test decoded == LargeGraphs._graph_payload(graph)
+        @test decoded["nodes"][1]["label"] == ""
+        @test decoded["nodes"][2]["label"] == "</script>"
+        @test !haskey(decoded["nodes"][1], "size")
+        @test decoded["edges"][1]["key"] == "e1"
+    end
+end
