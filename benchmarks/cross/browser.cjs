@@ -11,6 +11,7 @@ const previous=fs.readFileSync(path.join(out,"before.js"),"utf8");
 async function trial(browser,n,method,xy,ij,i){
   const p=await browser.newPage({viewport:{width:1200,height:800},deviceScaleFactor:1});
   try{
+    if(!i)p.on("console",msg=>{if(msg.type()==="error")console.log(method,msg.text().slice(0,200))});
     p.on("pageerror",e=>console.log("exception",method,String(e).slice(0,160)));
     await p.setContent('<style>body{margin:0}#plot,.large-graphs-jl-stage{width:1200px;height:800px}</style><div id="plot"><div class="large-graphs-jl-stage"></div></div><script type="application/json" id="plot-payload"></script>');
     await p.addScriptTag({content:bundle});
@@ -21,7 +22,10 @@ async function trial(browser,n,method,xy,ij,i){
     if(method==="LargeGraphs")await p.addScriptTag({content:viewer});
     const res=await p.evaluate(async ([method,a,b])=>{
       const data=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-      return window.measure(method,new Float32Array(data(a)),new Uint32Array(data(b)));
+      const xy=new Float32Array(data(a)), ij=new Uint32Array(data(b));
+      if(method!=="Previous" && method!=="LargeGraphs") document.getElementById("plot").replaceChildren();
+      return Promise.race([window.measure(method,xy,ij),
+        new Promise((_,reject)=>setTimeout(()=>reject(Error("render timeout")),20000))]);
     },[method,xy,ij]);
     if(!i)fs.writeFileSync(path.join(out,n+"-"+method+".png"),
       Buffer.from((await p.evaluate(()=>window.snapshot)).split(",")[1],"base64"));

@@ -110,10 +110,10 @@ async function cy(root,xy,ij){
       edges:edges.map(e=>({data:{source:String(e.from),target:String(e.to)}}))
     },style:[{selector:"node",style:{width:4.8,height:4.8,"background-color":blue}},
       {selector:"edge",style:{width:1,"line-color":gray,opacity:0.7,"curve-style":"straight"}}]});
-  const painted=()=>new Promise(resolve=>g.one("render",()=>resolve()));
+  const painted=()=>new Promise(resolve=>{g.one("render",()=>resolve());g.forceRender()});
   await painted();
   return async(k,x)=>{
-    const p=painted();g.viewport({zoom:k,pan:{x:600+x,y:400}});await p;
+    g.viewport({zoom:k,pan:{x:600+x,y:400}});await painted();
   };
 }
 
