@@ -1,6 +1,6 @@
 # LargeGraphs.jl system comparison
 
-[Experiment status](STATUS.md) · [All before and after tables](tables.md) · [Per-change timings](pilot/changes.csv) · [Protocol and reproduction](../../system/README.md)
+[Experiment status](STATUS.md) · [12-round follow-up](leaders.md) · [All before and after tables](tables.md) · [Per-change timings](pilot/changes.csv) · [Protocol and reproduction](../../system/README.md)
 
 On an Apple M4 Pro, the optimized viewer took **14.0 ms** to render and read back a 100,000-vertex graph. The previous viewer took 93.7 ms and the fastest completed external renderer took 37.3 ms. On a separate one-million-vertex graph with three million explicit short edges, the optimized viewer took **36.4 ms** across seven timed trials. All timings include a full 1200 × 800 pixel readback.
 
@@ -52,4 +52,18 @@ The capacity graph uses repeated communities, with every edge materialized befor
 - [Browser adapters](../../system/README.md) include D3 Canvas, Sigma 3 and 4, Cosmos, Cytoscape, vis-network, NetV, GraphWaGu and G6. The host track compares PyVis, ipysigma, Cosmograph, HoloViews with Datashader, and a static GraphMakie PNG. It times warm host processing through browser readback, excluding Jupyter startup and websocket transport. The drag comparison uses D3 force and LargeGraphs with different force models.
 - [Timing summaries](summary.csv) · [Trial sums by system](sessions.csv) · [Pilot variants](pilot) · [Fixed-image comparisons](visual.csv) · [Capacity-image comparisons](capacity-visual.csv)
 
-The full rerun and million-vertex follow-up are frozen. An additional balanced-order study and pinned-script checks are tracked in the [status log](STATUS.md).
+## What held up after changing the order?
+
+The rotating schedule often put the same two adapters next to each other. The [balanced study](order-comparison.csv) gave each of ten viewers every position once per graph. Facebook first-frame medians shifted from 17.1 to 8.85 ms for LargeGraphs and from 9.9 to 9.60 ms for D3. On 10K the corresponding results shifted from 19.3 to 9.55 ms and from 9.3 to 8.20 ms. Neither balanced ratio had a descriptive 95% interval entirely above one. The [per-trial positions](order-details.csv) show substantial variability.
+
+The [pinned follow-up](leaders.md) compared LargeGraphs with the three renderers that led at least one external fixed endpoint in the full rerun. It used 12 measured rounds at every size, balancing order and checking the actual script digests. LargeGraphs led on six of seven first frames. D3 led on Facebook by 0.30 ms. At 25K, 100K and 1M, LargeGraphs cleared the 1.25× threshold against all three competitors on every trial. At 1M the paired medians were 38.35 ms and 155.95 ms for LargeGraphs and GraphWaGu.
+
+![Pinned comparison across four viewers](leaders.png)
+
+## Later quality corrections
+
+The first pinned high-zoom check found a coverage discrepancy on the 1K graph. Two small-graph fixes followed the main benchmark. The current build allocates a WebGL surface at 2× magnification when supported. It reuses that surface and keeps the original input handlers. At 1K, entering 2× zoom took 5.45 ms and the next two zooms took 1.45 and 1.65 ms. The original uncorrected path entered at 1.50 ms. All 54 camera checks passed on the latest build. The [quality log](qa) preserves the mismatch, both fixes and the initial cached-script incident.
+
+Both affected graphs were retested with every browser adapter after each correction. The latest 1K and Cora first frames were 2.85 and 3.30 ms, versus D3 at 2.95 and 3.85 ms. At ordinary zoom, Cora still trails GraphWaGu, 1.80 vs 1.45 ms. The earlier tables remain tied to their original code.
+
+[First correction](corrected-comparison.csv) · [Latest rerun](detail-comparison.csv) · [Additional Canvas tests](pilot/followup) · [WebGL startup tests](pilot/startup) · [Verified snapshot inventory](inventory.json)
