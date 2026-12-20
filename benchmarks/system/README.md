@@ -155,3 +155,14 @@ camera view against the CPU renderer, including clipped views, fractional
 offsets, panning in both dimensions and an exact round trip. It also requires
 visible markers and edges after a live simulation step. Each record in
 `verify-view/samples.jsonl` stores the rendering backend and pixel errors.
+
+## Cross-checks
+
+`venv/bin/python "$B/audit.py" results` verifies the sealed snapshots,
+input and adapter digests, browser identity, condition order and frame checks.
+It also writes coverage.csv, failures.csv and robustness.csv. Each round
+compares LargeGraphs to the fastest external sample from that same round.
+The one-sided sign tail counts rounds in which every qualifying rival took
+more than 1.25 times as long. Holm adjustments cover graph sizes within each
+track and metric. The analysis is exploratory, with no adjustment across
+metrics. Shared hardware, order and calibration can make rounds dependent.
